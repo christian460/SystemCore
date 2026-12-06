@@ -31,9 +31,14 @@ server {
         add_header Cache-Control "public, immutable";
     }
 
+    location ~ ^/media/(confidencial|restringido)/ {
+        return 403;
+    }
+
     location /media/ {
         alias /var/www/django_media/;
         expires 7d;
+        add_header X-Content-Type-Options "nosniff" always;
     }
 
     location / {

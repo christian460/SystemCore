@@ -7,6 +7,12 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/', include('apps.common.urls')),
     path('api/auth/', include('apps.accounts.api.urls')),
+    path('api/audit/', include('apps.audit.api.urls')),
+    path('api/employees/', include('apps.employees.api.urls')),
+    path('api/catalog/', include('apps.catalog.api.urls')),
+    path('api/clients/', include('apps.clients.api.urls')),
+    path('api/sectors/', include('apps.sectors.api.urls')),
+    path('api/integrations/', include('apps.integrations.api.urls')),
 ]
 
 if settings.DEBUG:

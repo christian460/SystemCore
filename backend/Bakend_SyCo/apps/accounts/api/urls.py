@@ -6,8 +6,10 @@ from .views import (
     LoginView,
     LogoutView,
     PerfilUsuarioView,
+    UsuarioActividadView,
     UsuarioDetailView,
     UsuarioListView,
+    UsuarioRevocarSesionesView,
 )
 
 app_name = 'accounts'
@@ -25,5 +27,6 @@ urlpatterns = [
     # Gestión de usuarios (solo administradores)
     path('usuarios/', UsuarioListView.as_view(), name='usuario-list'),
     path('usuarios/<int:pk>/', UsuarioDetailView.as_view(), name='usuario-detail'),
+    path('usuarios/<int:pk>/revocar-sesiones/', UsuarioRevocarSesionesView.as_view(), name='usuario-revocar-sesiones'),
+    path('usuarios/<int:pk>/actividad/', UsuarioActividadView.as_view(), name='usuario-actividad'),
 ]
-

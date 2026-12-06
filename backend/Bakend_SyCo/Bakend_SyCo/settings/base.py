@@ -26,6 +26,12 @@ INSTALLED_APPS = [
     # Módulos del monolito modular
     'apps.common',
     'apps.accounts.apps.AccountsConfig',
+    'apps.audit.apps.AuditConfig',
+    'apps.employees.apps.EmployeesConfig',
+    'apps.catalog.apps.CatalogConfig',
+    'apps.clients.apps.ClientsConfig',
+    'apps.sectors.apps.SectorsConfig',
+    'apps.integrations.apps.IntegrationsConfig',
 ]
 
 MIDDLEWARE = [
@@ -67,6 +73,7 @@ REST_FRAMEWORK = {
     'DEFAULT_THROTTLE_RATES': {
         'anon': config('THROTTLE_ANON_RATE', default='20/minute'),
         'user': config('THROTTLE_USER_RATE', default='60/minute'),
+        'login': config('THROTTLE_LOGIN_RATE', default='10/minute'),
     },
 }
 

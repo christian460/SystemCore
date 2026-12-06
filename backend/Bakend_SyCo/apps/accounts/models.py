@@ -10,8 +10,10 @@ class Usuario(AbstractUser):
     """
 
     class Rol(models.TextChoices):
+        SUPERADMIN = 'superadmin', 'Superadministrador'
         ADMIN = 'admin', 'Administrador'
         GESTOR = 'gestor', 'Gestor'
+        EMPLEADO = 'empleado', 'Empleado'
         CLIENTE = 'cliente', 'Cliente'
 
     # Datos personales
@@ -19,10 +21,13 @@ class Usuario(AbstractUser):
     telefono = models.CharField(max_length=20, blank=True)
     foto_perfil = models.ImageField(upload_to='usuarios/fotos/', blank=True, null=True)
 
-    # Control de acceso
+    # Control de acceso y seguridad
     rol = models.CharField(max_length=20, choices=Rol.choices, default=Rol.CLIENTE)
     esta_activo = models.BooleanField(default=True)
     email_verificado = models.BooleanField(default=False)
+    mfa_habilitado = models.BooleanField(default=False)
+    failed_login_attempts = models.PositiveSmallIntegerField(default=0)
+    locked_until = models.DateTimeField(blank=True, null=True)
 
     # Auditoría
     fecha_creacion = models.DateTimeField(auto_now_add=True)

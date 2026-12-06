@@ -1,0 +1,224 @@
+from datetime import date
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase
+from rest_framework import status
+from rest_framework.exceptions import ValidationError
+from rest_framework.test import APIClient
+
+from apps.accounts.models import Usuario
+from apps.audit.models import AuditLog
+from apps.catalog.models import CategoriaProducto, CategoriaServicio, Producto, Servicio
+from apps.clients.models import Cliente
+from apps.common.security import sanitize_csv_cell, validate_uploaded_file
+from apps.employees.models import Area, Empleado
+from apps.sectors.models import SectorEmpresarial
+
+
+class IntranetSecurityAndModulesTestCase(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.superadmin = Usuario.objects.create_user(
+            username='superadmin',
+            email='superadmin@systemcore.pe',
+            password='PasswordSeguro123!',
+            rol=Usuario.Rol.SUPERADMIN,
+            is_staff=True,
+        )
+        self.admin = Usuario.objects.create_user(
+            username='admin1',
+            email='admin@systemcore.pe',
+            password='PasswordSeguro123!',
+            rol=Usuario.Rol.ADMIN,
+        )
+        self.gestor = Usuario.objects.create_user(
+            username='gestor1',
+            email='gestor@systemcore.pe',
+            password='PasswordSeguro123!',
+            rol=Usuario.Rol.GESTOR,
+        )
+        self.empleado = Usuario.objects.create_user(
+            username='emp1',
+            email='empleado@systemcore.pe',
+            password='PasswordSeguro123!',
+            rol=Usuario.Rol.EMPLEADO,
+        )
+        self.cliente_user = Usuario.objects.create_user(
+            username='cli1',
+            email='cliente@externo.pe',
+            password='PasswordSeguro123!',
+            rol=Usuario.Rol.CLIENTE,
+        )
+
+        self.area = Area.objects.create(codigo='TEC', nombre='Tecnología')
+        self.emp_ficha = Empleado.objects.create(
+            codigo_empleado='EMP-001',
+            nombres='Ana',
+            apellidos='Torres',
+            area=self.area,
+            cargo='Ingeniera de Software',
+            fecha_ingreso=date(2025, 1, 15),
+            documento_identidad='71234567',
+            telefono_personal='999888777',
+        )
+        self.cat_prod = CategoriaProducto.objects.create(nombre='Software', slug='software')
+        self.cat_serv = CategoriaServicio.objects.create(nombre='Consultoría', slug='consultoria')
+
+    def test_cliente_no_puede_acceder_a_endpoints_internos_intranet(self):
+        self.client.force_authenticate(user=self.cliente_user)
+        rutas = [
+            '/api/dashboard/',
+            '/api/employees/empleados/',
+            '/api/catalog/productos/',
+            '/api/clients/clientes/',
+            '/api/sectors/sectores/',
+            '/api/integrations/moodle/',
+            '/api/audit/logs/',
+        ]
+        for ruta in rutas:
+            res = self.client.get(ruta)
+            self.assertEqual(res.status_code, status.HTTP_403_FORBIDDEN, f'Falló en {ruta}')
+
+    def test_proteccion_contra_elevacion_de_privilegios(self):
+        self.client.force_authenticate(user=self.admin)
+        res_create = self.client.post(
+            '/api/auth/usuarios/',
+            {
+                'username': 'intruso',
+                'email': 'intruso@systemcore.pe',
+                'password': 'PasswordSeguro123!',
+                'rol': Usuario.Rol.SUPERADMIN,
+            },
+            format='json',
+        )
+        self.assertEqual(res_create.status_code, status.HTTP_403_FORBIDDEN)
+
+        res_edit = self.client.put(
+            f'/api/auth/usuarios/{self.superadmin.pk}/',
+            {'first_name': 'Hackeado'},
+            format='json',
+        )
+        self.assertEqual(res_edit.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_datos_personales_empleado_restringidos_y_auditados(self):
+        url = f'/api/employees/empleados/{self.emp_ficha.pk}/datos-personales/'
+
+        self.client.force_authenticate(user=self.gestor)
+        res_gestor = self.client.get(url)
+        self.assertEqual(res_gestor.status_code, status.HTTP_403_FORBIDDEN)
+
+        self.client.force_authenticate(user=self.admin)
+        res_admin = self.client.get(url)
+        self.assertEqual(res_admin.status_code, status.HTTP_200_OK)
+        self.assertEqual(res_admin.data['documento_identidad'], '71234567')
+        self.assertTrue(
+            AuditLog.objects.filter(
+                accion='READ_RESTRICTED',
+                recurso='empleado_datos_personales',
+                recurso_id=str(self.emp_ficha.pk),
+            ).exists()
+        )
+
+    def test_productos_servicios_clientes_crud_e_historial(self):
+        self.client.force_authenticate(user=self.gestor)
+        res_p = self.client.post(
+            '/api/catalog/productos/',
+            {
+                'sku': 'PRD-100',
+                'nombre': 'Plataforma ERP',
+                'categoria': self.cat_prod.pk,
+                'sector_slug': 'tecnologia',
+                'precio': '1500.00',
+                'estado': 'activo',
+            },
+            format='json',
+        )
+        self.assertEqual(res_p.status_code, status.HTTP_201_CREATED)
+        prod_id = res_p.data['id']
+
+        res_p_upd = self.client.put(
+            f'/api/catalog/productos/{prod_id}/',
+            {
+                'sku': 'PRD-100',
+                'nombre': 'Plataforma ERP v2',
+                'categoria': self.cat_prod.pk,
+                'precio': '1800.00',
+                'estado': 'activo',
+            },
+            format='json',
+        )
+        self.assertEqual(res_p_upd.status_code, status.HTTP_200_OK)
+        res_hist = self.client.get(f'/api/catalog/productos/{prod_id}/historial/')
+        self.assertEqual(res_hist.data['count'], 2)
+
+        res_c = self.client.post(
+            '/api/clients/clientes/',
+            {
+                'codigo': 'CLI-01',
+                'razon_social': 'Empresa Demo SAC',
+                'ruc_dni': '20601234567',
+                'correo_contacto': 'contacto@demo.pe',
+                'sector_principal': 'tecnologia',
+            },
+            format='json',
+        )
+        self.assertEqual(res_c.status_code, status.HTTP_201_CREATED)
+        cli_id = res_c.data['id']
+
+        res_ch = self.client.post(
+            f'/api/clients/clientes/{cli_id}/historial/',
+            {'tipo_evento': 'cotizacion', 'resumen': 'Cotización inicial enviada'},
+            format='json',
+        )
+        self.assertEqual(res_ch.status_code, status.HTTP_201_CREATED)
+
+    def test_sectores_seeded_y_moodle_sin_fugas(self):
+        self.assertEqual(SectorEmpresarial.objects.count(), 3)
+        self.client.force_authenticate(user=self.empleado)
+        res_sec = self.client.get('/api/sectors/sectores/')
+        self.assertEqual(res_sec.status_code, status.HTTP_200_OK)
+        self.assertEqual(res_sec.data['count'], 3)
+
+        res_moodle = self.client.get('/api/integrations/moodle/')
+        self.assertEqual(res_moodle.status_code, status.HTTP_200_OK)
+        self.assertIn('configurado', res_moodle.data)
+
+    def test_auditoria_inmutable_y_exportacion_segura(self):
+        log = AuditLog.objects.create(
+            usuario=self.admin,
+            actor_email=self.admin.email,
+            accion='TEST',
+            recurso='sistema',
+        )
+        with self.assertRaises(PermissionError):
+            log.accion = 'MODIFICADO'
+            log.save()
+        with self.assertRaises(PermissionError):
+            log.delete()
+
+        self.assertEqual(sanitize_csv_cell('=CMD()'), "'=CMD()")
+        self.client.force_authenticate(user=self.admin)
+        res_exp = self.client.get('/api/audit/logs/export/')
+        self.assertEqual(res_exp.status_code, status.HTTP_200_OK)
+        self.assertEqual(res_exp['X-Content-Type-Options'], 'nosniff')
+
+    def test_validacion_archivos_y_bloqueo_fuerza_bruta(self):
+        bad_file = SimpleUploadedFile('malware.exe', b'MZ\x90\x00', content_type='application/octet-stream')
+        with self.assertRaises(ValidationError):
+            validate_uploaded_file(bad_file)
+
+        spoof_png = SimpleUploadedFile('falso.png', b'NOT_A_PNG_FILE', content_type='image/png')
+        with self.assertRaises(ValidationError):
+            validate_uploaded_file(spoof_png, images_only=True)
+
+        for _ in range(5):
+            self.client.post(
+                '/api/auth/login/',
+                {'email': self.empleado.email, 'password': 'WrongPassword!'},
+                format='json',
+            )
+        res_locked = self.client.post(
+            '/api/auth/login/',
+            {'email': self.empleado.email, 'password': 'PasswordSeguro123!'},
+            format='json',
+        )
+        self.assertEqual(res_locked.status_code, status.HTTP_401_UNAUTHORIZED)
