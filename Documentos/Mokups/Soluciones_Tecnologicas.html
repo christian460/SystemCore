@@ -1,0 +1,2129 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SYSTEM CORE EIRL</title>
+
+  <!-- Tipografía moderna desde Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700;1,800&display=swap"
+    rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       1. VARIABLES Y CONFIGURACIÓN BASE
+       ========================================================================= */
+    :root {
+      --bg-header: #05080d;
+      --bg-dark: #070b14;
+      --bg-circuit-base: #120b2e;
+      --cyan-accent: #00d2ff;
+      --cyan-soft: #7ce8ff;
+      --sky-accent: #38bdf8;
+      --violet-soft: #c7a4ff;
+      --violet-accent: #a855f7;
+      --brand-gradient: linear-gradient(135deg, #7ce8ff 0%, #98c8ff 45%, #c7a4ff 100%);
+      --btn-gradient: linear-gradient(90deg, #38bdf8 0%, #60a5fa 60%, #818cf8 100%);
+      --text-light: #f8fafc;
+      --text-dark: #0f172a;
+      --text-muted-dark: #1e293b;
+      --footer-bg: #f3f4f6;
+      --radius-card: 24px;
+      --radius-shell: 36px;
+      --flip-transition: transform 0.65s cubic-bezier(0.4, 0.2, 0.2, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-light);
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    /* =========================================================================
+       2. BARRA DE NAVEGACIÓN SUPERIOR (<header>)
+       ========================================================================= */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: var(--bg-header);
+      border-bottom: 1px solid rgba(124, 232, 255, 0.12);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .header-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-shrink: 0;
+    }
+
+    .header-brand img {
+      width: 36px;
+      height: 36px;
+      display: block;
+      object-fit: contain;
+    }
+
+    /* Menú central con desplegables */
+    .main-nav {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .nav-item {
+      position: relative;
+    }
+
+    .nav-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      color: #e2e8f0;
+      font-size: 0.92rem;
+      font-weight: 500;
+      padding: 0.45rem 0.25rem;
+      transition: color 0.2s ease;
+    }
+
+    .nav-trigger:hover,
+    .nav-trigger:focus-visible,
+    .nav-item.open .nav-trigger {
+      color: var(--cyan-soft);
+      outline: none;
+    }
+
+    .nav-chevron {
+      width: 12px;
+      height: 12px;
+      transition: transform 0.2s ease;
+    }
+
+    .nav-item.open .nav-chevron,
+    .nav-item:hover .nav-chevron {
+      transform: rotate(180deg);
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      top: calc(100% + 0.5rem);
+      left: 50%;
+      transform: translateX(-50%) translateY(6px);
+      min-width: 210px;
+      background: rgba(10, 15, 26, 0.97);
+      border: 1px solid rgba(124, 232, 255, 0.22);
+      border-radius: 14px;
+      padding: 0.5rem;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+    }
+
+    .nav-item:hover .dropdown-menu,
+    .nav-item.open .dropdown-menu {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .dropdown-menu a {
+      display: block;
+      padding: 0.55rem 0.85rem;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .dropdown-menu a:hover {
+      background: rgba(56, 189, 248, 0.14);
+      color: #ffffff;
+    }
+
+    /* Redes sociales derecha */
+    .social-links {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    .social-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      color: #ffffff;
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+
+    .social-link:hover {
+      color: var(--cyan-soft);
+      transform: translateY(-1px);
+    }
+
+    .social-link svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+    }
+
+    /* Botón hamburguesa móvil */
+    .mobile-toggle {
+      display: none;
+      color: #ffffff;
+      padding: 0.4rem;
+    }
+
+    /* =========================================================================
+       3. SECCIÓN HERO / BANNER PRINCIPAL
+       ========================================================================= */
+    .hero-banner {
+      position: relative;
+      min-height: 410px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3.5rem 0;
+      overflow: hidden;
+      background-color: #040717;
+    }
+
+    .hero-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      z-index: 0;
+      filter: saturate(1.25) contrast(1.08);
+    }
+
+    /* Superposición sutil para legibilidad sobre la imagen del banner */
+    .hero-banner::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(180deg,
+          rgba(5, 8, 22, 0.28) 0%,
+          rgba(12, 16, 42, 0.12) 50%,
+          rgba(5, 8, 22, 0.35) 100%);
+      pointer-events: none;
+    }
+
+    .hero-overlay-band {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      background: linear-gradient(90deg,
+          rgba(5, 8, 15, 0.9) 0%,
+          rgba(8, 12, 24, 0.82) 50%,
+          rgba(5, 8, 15, 0.9) 100%);
+      border-top: 1px solid rgba(124, 232, 255, 0.16);
+      border-bottom: 1px solid rgba(168, 85, 247, 0.2);
+      backdrop-filter: blur(4px);
+      padding: 1.75rem 1.5rem;
+      overflow: hidden;
+    }
+
+    .hero-overlay-band::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 35%, rgba(124, 232, 255, 0.14) 50%, transparent 65%);
+      transform: translateX(-100%);
+      animation: heroBandSweep 7.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes heroBandSweep {
+
+      0%,
+      60% {
+        transform: translateX(-100%);
+      }
+
+      100% {
+        transform: translateX(100%);
+      }
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2.5rem;
+    }
+
+    .hero-logo-block {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      animation: heroLogoIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .hero-logo-img {
+      width: 210px;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.35));
+      animation: heroLogoFloat 4.6s ease-in-out infinite;
+    }
+
+    @keyframes heroLogoIn {
+      from {
+        opacity: 0;
+        transform: translateX(-28px) scale(0.95);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+      }
+    }
+
+    @keyframes heroLogoFloat {
+
+      0%,
+      100% {
+        transform: translateY(0);
+        filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.35));
+      }
+
+      50% {
+        transform: translateY(-6px);
+        filter: drop-shadow(0 0 28px rgba(124, 232, 255, 0.65));
+      }
+    }
+
+    .hero-title {
+      font-size: clamp(2.25rem, 5.2vw, 3.85rem);
+      font-weight: 800;
+      font-style: italic;
+      line-height: 1.06;
+      letter-spacing: -0.02em;
+      text-align: right;
+      color: #ffffff;
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
+      animation: heroTitleIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+    }
+
+    .hero-title span {
+      display: block;
+      background: linear-gradient(90deg, #7ce8ff 0%, #e2d9ff 38%, #c084fc 70%, #7ce8ff 100%);
+      background-size: 220% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 4px 16px rgba(124, 232, 255, 0.28));
+      animation: heroTechShimmer 5.5s linear infinite;
+    }
+
+    @keyframes heroTitleIn {
+      from {
+        opacity: 0;
+        transform: translateX(28px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes heroTechShimmer {
+      0% {
+        background-position: 0% 50%;
+      }
+
+      100% {
+        background-position: 220% 50%;
+      }
+    }
+
+    /* =========================================================================
+       4. BANDA BLANCA DE MARCAS EN MOVIMIENTO CONTINUO (MARQUEE)
+       ========================================================================= */
+    .brands-section {
+      background-color: #ffffff;
+      padding: 1.65rem 0;
+      overflow: hidden;
+      border-top: 1px solid #e2e8f0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .marquee-viewport {
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+      mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to right,
+          transparent 0%,
+          #000 7%,
+          #000 93%,
+          transparent 100%);
+    }
+
+    .marquee-track {
+      display: flex;
+      align-items: center;
+      width: max-content;
+      animation: brandsScroll 26s linear infinite;
+    }
+
+    .marquee-viewport:hover .marquee-track {
+      animation-play-state: paused;
+    }
+
+    .marquee-group {
+      display: flex;
+      align-items: center;
+      gap: 4.2rem;
+      padding-right: 4.2rem;
+    }
+
+    .brand-logo-item {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 44px;
+      color: #0f172a;
+      opacity: 0.92;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .brand-logo-item:hover {
+      opacity: 1;
+      transform: scale(1.04);
+    }
+
+    @keyframes brandsScroll {
+      0% {
+        transform: translateX(0);
+      }
+
+      100% {
+        transform: translateX(-50%);
+      }
+    }
+
+    /* =========================================================================
+       5. CONTENEDOR PRINCIPAL CON FONDO DE CIRCUITOS TECNOLÓGICOS DINÁMICO
+       ========================================================================= */
+    .circuits-stage {
+      --mouse-x: 50%;
+      --mouse-y: 35%;
+      position: relative;
+      padding: 3.5rem 1.25rem 4.25rem;
+      background-color: var(--bg-circuit-base);
+      background-image:
+        radial-gradient(ellipse at 50% 18%, rgba(56, 189, 248, 0.24) 0%, transparent 55%),
+        radial-gradient(ellipse at 18% 58%, rgba(168, 85, 247, 0.38) 0%, transparent 52%),
+        radial-gradient(ellipse at 82% 85%, rgba(59, 130, 246, 0.35) 0%, transparent 50%),
+        linear-gradient(180deg, #100c2d 0%, #24124d 50%, #150d36 100%);
+      overflow: hidden;
+    }
+
+    /* Foco interactivo que sigue suavemente el cursor sobre la sección violeta */
+    .circuits-stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(520px circle at var(--mouse-x) var(--mouse-y),
+          rgba(124, 232, 255, 0.16),
+          rgba(168, 85, 247, 0.1) 42%,
+          transparent 72%);
+      pointer-events: none;
+      z-index: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    /* Rejilla tecnológica sutil */
+    .circuits-grid-overlay {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(124, 232, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(168, 85, 247, 0.045) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.9) 35%, transparent 92%);
+      -webkit-mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.9) 35%, transparent 92%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Orbes de energía ambiental en movimiento lento */
+    .circuit-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: 0.42;
+      pointer-events: none;
+      z-index: 0;
+      will-change: transform;
+    }
+
+    .circuit-orb-1 {
+      width: 420px;
+      height: 420px;
+      top: 4%;
+      left: -8%;
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.85), transparent 70%);
+      animation: orbDriftOne 16s ease-in-out infinite alternate;
+    }
+
+    .circuit-orb-2 {
+      width: 380px;
+      height: 380px;
+      top: 42%;
+      right: -6%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.75), transparent 70%);
+      animation: orbDriftTwo 20s ease-in-out infinite alternate;
+    }
+
+    .circuit-orb-3 {
+      width: 440px;
+      height: 440px;
+      bottom: 2%;
+      left: 28%;
+      background: radial-gradient(circle, rgba(232, 121, 249, 0.65), transparent 70%);
+      animation: orbDriftThree 18s ease-in-out infinite alternate;
+    }
+
+    @keyframes orbDriftOne {
+      0% {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+
+      100% {
+        transform: translate3d(70px, 90px, 0) scale(1.16);
+      }
+    }
+
+    @keyframes orbDriftTwo {
+      0% {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+
+      100% {
+        transform: translate3d(-80px, -60px, 0) scale(1.14);
+      }
+    }
+
+    @keyframes orbDriftThree {
+      0% {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+
+      100% {
+        transform: translate3d(60px, -70px, 0) scale(1.12);
+      }
+    }
+
+    /* Patrón SVG de circuitos impresos en el fondo */
+    .circuits-bg-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.78;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Pulsos luminosos viajando por las pistas del circuito */
+    .circuit-pulse {
+      stroke-dasharray: 120 420;
+      stroke-dashoffset: 540;
+      animation: circuitFlow 6.5s linear infinite;
+    }
+
+    .circuit-pulse-slow {
+      stroke-dasharray: 95 480;
+      stroke-dashoffset: 575;
+      animation: circuitFlow 9s linear infinite;
+      animation-delay: -3.2s;
+    }
+
+    .circuit-pulse-fast {
+      stroke-dasharray: 75 340;
+      stroke-dashoffset: 415;
+      animation: circuitFlow 4.8s linear infinite;
+      animation-delay: -1.6s;
+    }
+
+    @keyframes circuitFlow {
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    .circuit-node {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: nodePulse 3.6s ease-in-out infinite;
+    }
+
+    .circuit-node-delay {
+      animation-delay: -1.8s;
+    }
+
+    @keyframes nodePulse {
+
+      0%,
+      100% {
+        opacity: 0.38;
+        transform: scale(0.95);
+      }
+
+      50% {
+        opacity: 0.95;
+        transform: scale(1.16);
+      }
+    }
+
+    /* Contenedor translúcido central con bordes redondeados */
+    .glass-container {
+      position: relative;
+      z-index: 2;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 2.75rem 2.25rem 3.5rem;
+      border-radius: var(--radius-shell);
+      background: rgba(255, 255, 255, 0.015);
+      border: 1px solid rgba(199, 164, 255, 0.18);
+      box-shadow: 0 18px 42px rgba(4, 3, 20, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 3.25rem;
+    }
+
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Píldora de encabezado de sección */
+    .section-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0.65rem 1.85rem;
+      margin-bottom: 2.15rem;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #7ee8ff 0%, #a5c6ff 52%, #c7a4ff 100%);
+      color: var(--text-dark);
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+      max-width: 340px;
+      line-height: 1.25;
+    }
+
+    /* =========================================================================
+       6. BLOQUE 1: PRODUCTOS TECNOLÓGICOS E INFORMÁTICOS (FLIP CARDS 3D)
+       ========================================================================= */
+    .products-grid {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.75rem;
+    }
+
+    .flip-card {
+      perspective: 1200px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .flip-card.product-card {
+      height: 245px;
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: var(--flip-transition);
+    }
+
+    .flip-card.is-flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-card:focus-visible .flip-face {
+      box-shadow: 0 0 0 3px #ffffff, 0 14px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: var(--radius-card);
+      background: var(--brand-gradient);
+      color: var(--text-dark);
+      padding: 1.1rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 16px 34px rgba(6, 5, 28, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .flip-face-back {
+      transform: rotateY(180deg);
+      justify-content: center;
+      text-align: center;
+      gap: 0.65rem;
+      padding: 1.25rem 1.35rem;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .product-thumb-wrap {
+      width: 100%;
+      height: 138px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #0f172a;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.22);
+    }
+
+    .product-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+
+    .flip-card:hover .product-thumb-wrap img {
+      transform: scale(1.04);
+    }
+
+    .flip-hint {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: rgba(15, 23, 42, 0.72);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .product-back-text {
+      font-size: 0.82rem;
+      font-weight: 500;
+      line-height: 1.45;
+      color: var(--text-muted-dark);
+    }
+
+    /* Tarjetas adicionales ocultas hasta pulsar "Mostrar mas" */
+    .product-card.is-hidden-card {
+      display: none;
+    }
+
+    .product-card.is-revealed {
+      animation: fadeSlideUp 0.4s ease forwards;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .show-more-btn {
+      margin-top: 2rem;
+      padding: 0.62rem 1.85rem;
+      border-radius: 999px;
+      background: var(--btn-gradient);
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .show-more-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(56, 189, 248, 0.48);
+    }
+
+    /* =========================================================================
+       7. BLOQUE 2: PLATAFORMAS DE DESARROLLO (CÍRCULOS 3D)
+       ========================================================================= */
+    .platforms-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2rem;
+      justify-items: center;
+    }
+
+    .platform-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .flip-card.platform-circle {
+      width: 176px;
+      height: 176px;
+    }
+
+    .flip-card.platform-circle .flip-face {
+      border-radius: 50%;
+      padding: 1.25rem;
+      justify-content: center;
+    }
+
+    .platform-icon {
+      width: 96px;
+      height: 96px;
+      color: #090d16;
+    }
+
+    .platform-back-desc {
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--text-dark);
+      text-align: center;
+    }
+
+    .platform-label {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.01em;
+      text-shadow:
+        -1px -1px 0 #05080d,
+        1px -1px 0 #05080d,
+        -1px 1px 0 #05080d,
+        1px 1px 0 #05080d,
+        0 4px 12px rgba(0, 0, 0, 0.7);
+    }
+
+    /* =========================================================================
+       8. BLOQUE 3: ENFOQUES (TARJETAS GRANDES 3D)
+       ========================================================================= */
+    .approaches-grid {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.75rem;
+    }
+
+    .flip-card.approach-card {
+      height: 230px;
+    }
+
+    .flip-card.approach-card .flip-face {
+      padding: 1.15rem 1.25rem;
+      justify-content: space-between;
+    }
+
+    .approach-icon-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .approach-icon-wrap svg {
+      width: 112px;
+      height: 98px;
+      color: #090d16;
+    }
+
+    /* =========================================================================
+       9. PIE DE PÁGINA (<footer>)
+       ========================================================================= */
+    .site-footer {
+      background-color: var(--footer-bg);
+      color: var(--text-dark);
+      border-top: 1px solid #d1d5db;
+    }
+
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+    }
+
+    .footer-brand {
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .footer-brand img,
+    .footer-brand svg {
+      width: 34px;
+      height: 34px;
+      display: block;
+      object-fit: contain;
+    }
+
+    .footer-copy {
+      text-align: center;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: #1f2937;
+      line-height: 1.4;
+    }
+
+    .footer-copy span {
+      display: block;
+    }
+
+    .footer-socials {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .footer-socials a {
+      color: #090d16;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .footer-socials a:hover {
+      opacity: 0.72;
+      transform: translateY(-1px);
+    }
+
+    .footer-socials svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+    }
+
+    /* =========================================================================
+       ANIMACIONES DE TARJETAS (portadas desde gestion-empresarial.html)
+       ========================================================================= */
+    .flip-card-inner {
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .flip-card:not(.is-flipped):hover .flip-card-inner {
+      transform: translateY(-6px) rotateX(4deg);
+    }
+
+    .flip-face {
+      overflow: hidden;
+      transition: box-shadow 0.32s ease, border-color 0.32s ease;
+    }
+
+    .flip-face::after {
+      content: "";
+      position: absolute;
+      top: -30%;
+      left: -85%;
+      width: 55%;
+      height: 160%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+      transform: skewX(-24deg);
+      transition: left 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .flip-card:hover .flip-face {
+      border-color: rgba(199, 164, 255, 0.85);
+      box-shadow: 0 22px 44px rgba(0, 0, 0, 0.5), 0 0 26px rgba(124, 232, 255, 0.34);
+    }
+
+    .flip-card:hover .flip-face::after {
+      left: 145%;
+    }
+
+    .platform-icon {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+    }
+
+    .flip-card:hover .platform-icon {
+      transform: scale(1.1) translateY(-2px);
+      filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.55));
+    }
+
+    .flip-card.approach-card .approach-icon-wrap svg {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+    }
+
+    .flip-card.approach-card:hover .approach-icon-wrap svg {
+      transform: scale(1.08) translateY(-3px);
+      filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.5));
+    }
+
+    .reveal-on-scroll {
+      opacity: 0;
+      transform: translateY(26px) scale(0.97);
+      transition:
+        opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transition-delay: var(--reveal-delay, 0ms);
+    }
+
+    .reveal-on-scroll.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* =========================================================================
+       10. RESPONSIVIDAD
+       ========================================================================= */
+    @media (max-width: 860px) {
+      .hero-content {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .hero-title {
+        text-align: center;
+      }
+
+      .platforms-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1.25rem;
+      }
+
+      .flip-card.platform-circle {
+        width: 146px;
+        height: 146px;
+      }
+
+      .platform-icon {
+        width: 78px;
+        height: 78px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .main-nav {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: rgba(5, 8, 13, 0.98);
+        border-bottom: 1px solid rgba(124, 232, 255, 0.16);
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.25rem;
+        padding: 0.85rem 1.25rem 1.25rem;
+        display: none;
+      }
+
+      .main-nav.mobile-open {
+        display: flex;
+      }
+
+      .nav-trigger {
+        width: 100%;
+        justify-content: space-between;
+        padding: 0.65rem 0.4rem;
+      }
+
+      .dropdown-menu {
+        position: static;
+        transform: none;
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        display: none;
+        box-shadow: none;
+        margin-bottom: 0.35rem;
+      }
+
+      .nav-item.open .dropdown-menu {
+        display: block;
+      }
+
+      .mobile-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .glass-container {
+        padding: 2rem 1.25rem 2.5rem;
+        border-radius: 26px;
+      }
+
+      .products-grid,
+      .approaches-grid,
+      .platforms-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .flip-card.platform-circle {
+        width: 170px;
+        height: 170px;
+      }
+
+      .footer-inner {
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      .marquee-track,
+      .hero-overlay-band::after,
+      .hero-logo-block,
+      .hero-logo-img,
+      .hero-title,
+      .hero-title span,
+      .circuit-orb,
+      .circuit-pulse,
+      .circuit-pulse-slow,
+      .circuit-pulse-fast,
+      .circuit-node {
+        animation: none;
+      }
+
+      .flip-card-inner,
+      .reveal-on-scroll {
+        transition: none;
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- =======================================================================
+       A. BARRA DE NAVEGACIÓN SUPERIOR
+       ======================================================================= -->
+  <header class="site-header">
+    <div class="header-inner">
+      <!-- Izquierda: Isotipo System Core -->
+      <a href="index.html" class="header-brand" aria-label="Inicio System Core EIRL">
+        <img src="../logo_Sin_Letras.png" alt="Logo System Core EIRL" />
+      </a>
+
+      <!-- Botón móvil -->
+      <button type="button" class="mobile-toggle" id="mobileMenuBtn" aria-label="Abrir menú de navegación"
+        aria-expanded="false">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+        </svg>
+      </button>
+
+      <!-- Centro: Enlaces con menús desplegables -->
+      <nav class="main-nav" id="mainNav" aria-label="Navegación principal">
+        <div class="nav-item">
+          <button type="button" class="nav-trigger" aria-expanded="false">
+            Nosotros
+            <svg class="nav-chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd"
+                d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+                clip-rule="evenodd" />
+            </svg>
+          </button>
+          <div class="dropdown-menu">
+            <a href="index.html">Inicio</a>
+            <a href="index.html#productos-servicios">Productos y Servicios</a>
+            <a href="index.html#contactanos">Contáctanos</a>
+          </div>
+        </div>
+
+        <div class="nav-item">
+          <button type="button" class="nav-trigger" aria-expanded="false">
+            Productos
+            <svg class="nav-chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd"
+                d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+                clip-rule="evenodd" />
+            </svg>
+          </button>
+          <div class="dropdown-menu">
+            <a href="Soluciones_Tecnologicas.html">Soluciones Tecnológicas</a>
+            <a href="proyectos-civiles.html">Proyectos Civiles y Arquitectónicos</a>
+            <a href="gestion-empresarial.html">Gestión Empresarial</a>
+          </div>
+        </div>
+
+        <div class="nav-item">
+          <button type="button" class="nav-trigger" aria-expanded="false">
+            Servicios
+            <svg class="nav-chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd"
+                d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+                clip-rule="evenodd" />
+            </svg>
+          </button>
+          <div class="dropdown-menu">
+            <a href="#plataformas">Desarrollo Desktop, Web y Móvil</a>
+            <a href="#enfoques">Transacción de Datos</a>
+            <a href="#enfoques">Medios Inalámbricos</a>
+          </div>
+        </div>
+
+        <div class="nav-item">
+          <button type="button" class="nav-trigger" aria-expanded="false">
+            Marcas
+            <svg class="nav-chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd"
+                d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+                clip-rule="evenodd" />
+            </svg>
+          </button>
+          <div class="dropdown-menu">
+            <a href="#marcas">Ecosistema tecnológico</a>
+            <a href="#marcas">Aliados y plataformas</a>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Derecha: Redes sociales -->
+      <div class="social-links" aria-label="Redes sociales">
+        <a href="https://www.facebook.com/profile.php?id=61597112762528" class="social-link" aria-label="Facebook">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path
+              d="M12 2C6.477 2 2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.879V14.89h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.989C18.343 21.129 22 16.99 22 12c0-5.523-4.477-10-10-10z" />
+          </svg>
+        </a>
+        <a href="https://www.instagram.com/sc_eirl/" class="social-link" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="5" />
+            <circle cx="12" cy="12" r="4" />
+            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+          </svg>
+        </a>
+        <a href="https://x.com/CoreEirl" class="social-link" aria-label="X (Twitter)">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path
+              d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+          </svg>
+        </a>
+        <a href="https://www.tiktok.com/@sc_eirl?is_from_webapp=1&sender_device=pc" class="social-link"
+          aria-label="Tiktok">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+            <path
+              d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- =====================================================================
+         B. SECCIÓN HERO / BANNER PRINCIPAL
+         ===================================================================== -->
+    <section id="inicio" class="hero-banner">
+      <img class="hero-bg-img" src="../../frontend/frontend_syco/public/assets/backgrounds/Background-SolTec.png"
+        alt="Fondo tecnológico de hardware y circuitos" data-fallback="hero" />
+      <div class="hero-overlay-band">
+        <div class="hero-content">
+          <!-- Logo completo de SYSTEM CORE EIRL -->
+          <div class="hero-logo-block">
+            <img class="hero-logo-img" src="../../frontend/frontend_syco/public/assets/logos/Logo-SolTec.png"
+              alt="Logo completo System Core EIRL" />
+          </div>
+
+          <!-- Título destacado en cursiva -->
+          <h1 class="hero-title">
+            Soluciones
+            <span>Tecnologicas</span>
+          </h1>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         C. BANDA BLANCA DE MARCAS EN MOVIMIENTO CONTINUO (MARQUEE)
+         ===================================================================== -->
+    <section id="marcas" class="brands-section" aria-label="Marcas y plataformas tecnológicas">
+      <div class="marquee-viewport">
+        <div class="marquee-track">
+          <!-- Grupo 1 -->
+          <div class="marquee-group">
+            <!-- Canva -->
+            <div class="brand-logo-item" title="Canva">
+              <svg width="112" height="36" viewBox="0 0 112 36" fill="none" aria-label="Canva">
+                <text x="6" y="26" fill="#0f172a" font-family="Georgia, 'Times New Roman', serif" font-style="italic"
+                  font-weight="700" font-size="25" letter-spacing="-0.5">
+                  Canva
+                </text>
+              </svg>
+            </div>
+
+            <!-- Amazon -->
+            <div class="brand-logo-item" title="Amazon">
+              <svg width="122" height="40" viewBox="0 0 122 40" fill="none" aria-label="amazon">
+                <text x="8" y="23" fill="#111827" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-weight="800"
+                  font-size="22" letter-spacing="-0.6">
+                  amazon
+                </text>
+                <path d="M20 29 C42 38, 76 37, 98 27" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" />
+                <path d="M91 25 L100 26.5 L95 34" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+            </div>
+
+            <!-- OpenAI -->
+            <div class="brand-logo-item" title="OpenAI">
+              <svg width="134" height="38" viewBox="0 0 134 38" fill="none" aria-label="OpenAI">
+                <g transform="translate(8, 7)" stroke="#0f172a" stroke-width="1.8">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 3 V21 M4.2 7.5 L19.8 16.5 M19.8 7.5 L4.2 16.5" />
+                </g>
+                <text x="36" y="25" fill="#0f172a" font-family="'Plus Jakarta Sans', Arial, sans-serif"
+                  font-weight="700" font-size="20">
+                  OpenAI
+                </text>
+              </svg>
+            </div>
+
+            <!-- Linktree -->
+            <div class="brand-logo-item" title="Linktree">
+              <svg width="138" height="38" viewBox="0 0 138 38" fill="none" aria-label="Linktree">
+                <text x="6" y="25" fill="#0f172a" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-weight="800"
+                  font-size="20" letter-spacing="-0.4">
+                  Linktree
+                </text>
+                <g transform="translate(106, 8)" stroke="#22c55e" stroke-width="3" stroke-linecap="round">
+                  <path d="M10 2 V18" />
+                  <path d="M3 7 L17 17" />
+                  <path d="M17 7 L3 17" />
+                  <path d="M2 12 H18" />
+                </g>
+              </svg>
+            </div>
+
+            <!-- ORACLE -->
+            <div class="brand-logo-item" title="Oracle">
+              <svg width="138" height="36" viewBox="0 0 138 36" fill="none" aria-label="ORACLE">
+                <text x="6" y="25" fill="#e11d1d" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-weight="800"
+                  font-size="20" letter-spacing="2.2">
+                  ORACLE
+                </text>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Grupo 2 duplicado para bucle infinito sin saltos -->
+          <div class="marquee-group" aria-hidden="true">
+            <div class="brand-logo-item">
+              <svg width="112" height="36" viewBox="0 0 112 36" fill="none">
+                <text x="6" y="26" fill="#0f172a" font-family="Georgia, 'Times New Roman', serif" font-style="italic"
+                  font-weight="700" font-size="25" letter-spacing="-0.5">
+                  Canva
+                </text>
+              </svg>
+            </div>
+            <div class="brand-logo-item">
+              <svg width="122" height="40" viewBox="0 0 122 40" fill="none">
+                <text x="8" y="23" fill="#111827" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-weight="800"
+                  font-size="22" letter-spacing="-0.6">
+                  amazon
+                </text>
+                <path d="M20 29 C42 38, 76 37, 98 27" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" />
+                <path d="M91 25 L100 26.5 L95 34" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+            </div>
+            <div class="brand-logo-item">
+              <svg width="134" height="38" viewBox="0 0 134 38" fill="none">
+                <g transform="translate(8, 7)" stroke="#0f172a" stroke-width="1.8">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 3 V21 M4.2 7.5 L19.8 16.5 M19.8 7.5 L4.2 16.5" />
+                </g>
+                <text x="36" y="25" fill="#0f172a" font-family="'Plus Jakarta Sans', Arial, sans-serif"
+                  font-weight="700" font-size="20">
+                  OpenAI
+                </text>
+              </svg>
+            </div>
+            <div class="brand-logo-item">
+              <svg width="138" height="38" viewBox="0 0 138 38" fill="none">
+                <text x="6" y="25" fill="#0f172a" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-weight="800"
+                  font-size="20" letter-spacing="-0.4">
+                  Linktree
+                </text>
+                <g transform="translate(106, 8)" stroke="#22c55e" stroke-width="3" stroke-linecap="round">
+                  <path d="M10 2 V18" />
+                  <path d="M3 7 L17 17" />
+                  <path d="M17 7 L3 17" />
+                  <path d="M2 12 H18" />
+                </g>
+              </svg>
+            </div>
+            <div class="brand-logo-item">
+              <svg width="138" height="36" viewBox="0 0 138 36" fill="none">
+                <text x="6" y="25" fill="#e11d1d" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-weight="800"
+                  font-size="20" letter-spacing="2.2">
+                  ORACLE
+                </text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         D. CONTENEDOR PRINCIPAL CON FONDO DE CIRCUITOS TECNOLÓGICOS
+         ===================================================================== -->
+    <section class="circuits-stage" id="circuitsStage">
+      <div class="circuits-grid-overlay" aria-hidden="true"></div>
+      <div class="circuit-orb circuit-orb-1" aria-hidden="true"></div>
+      <div class="circuit-orb circuit-orb-2" aria-hidden="true"></div>
+      <div class="circuit-orb circuit-orb-3" aria-hidden="true"></div>
+
+      <!-- Patrón SVG de circuitos luminosos en cian y violeta -->
+      <svg class="circuits-bg-svg" viewBox="0 0 1200 1600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="traceCyan" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.85" />
+            <stop offset="50%" stop-color="#c084fc" stop-opacity="0.65" />
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.2" />
+          </linearGradient>
+          <linearGradient id="traceViolet" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#e879f9" stop-opacity="0.8" />
+            <stop offset="100%" stop-color="#6366f1" stop-opacity="0.25" />
+          </linearGradient>
+          <filter id="softGlow">
+            <feGaussianBlur stdDeviation="4" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        <!-- Pistas base del circuito -->
+        <g stroke-width="2.5" fill="none" opacity="0.48" filter="url(#softGlow)">
+          <path d="M90 0 V280 L160 350 V720 L110 770 V1280 L190 1360 V1600" stroke="url(#traceCyan)" />
+          <path d="M180 0 V210 L250 280 V580 L310 640 V1060 L230 1140 V1600" stroke="url(#traceViolet)" />
+          <path d="M520 0 V410 L580 470 V980 L540 1020 V1600" stroke="url(#traceViolet)" stroke-width="4.5" />
+          <path d="M680 0 V320 L630 370 V860 L690 920 V1600" stroke="url(#traceCyan)" stroke-width="3.5" />
+          <path d="M1040 0 V240 L970 310 V790 L1060 880 V1350 L980 1430 V1600" stroke="url(#traceCyan)" />
+          <path d="M1130 0 V420 L1080 470 V1100 L1150 1170 V1600" stroke="url(#traceViolet)" />
+        </g>
+
+        <!-- Pulsos de datos recorriendo las pistas -->
+        <g fill="none" stroke-linecap="round" filter="url(#softGlow)">
+          <path class="circuit-pulse" d="M90 0 V280 L160 350 V720 L110 770 V1280 L190 1360 V1600" stroke="#7ce8ff"
+            stroke-width="3.5" />
+          <path class="circuit-pulse-slow" d="M180 0 V210 L250 280 V580 L310 640 V1060 L230 1140 V1600" stroke="#f0abfc"
+            stroke-width="3.5" />
+          <path class="circuit-pulse-fast" d="M520 0 V410 L580 470 V980 L540 1020 V1600" stroke="#e879f9"
+            stroke-width="5" />
+          <path class="circuit-pulse" d="M680 0 V320 L630 370 V860 L690 920 V1600" stroke="#38bdf8" stroke-width="4" />
+          <path class="circuit-pulse-slow" d="M1040 0 V240 L970 310 V790 L1060 880 V1350 L980 1430 V1600"
+            stroke="#7ce8ff" stroke-width="3.5" />
+          <path class="circuit-pulse-fast" d="M1130 0 V420 L1080 470 V1100 L1150 1170 V1600" stroke="#c084fc"
+            stroke-width="3.5" />
+        </g>
+
+        <!-- Nodos y anillos tecnológicos pulsantes -->
+        <g stroke="#7ce8ff" stroke-width="2" fill="none" filter="url(#softGlow)">
+          <circle class="circuit-node" cx="160" cy="350" r="14" />
+          <circle class="circuit-node" cx="160" cy="350" r="4" fill="#7ce8ff" />
+          <circle class="circuit-node circuit-node-delay" cx="580" cy="470" r="24" />
+          <circle class="circuit-node" cx="580" cy="470" r="46" stroke="#c084fc" />
+          <circle class="circuit-node circuit-node-delay" cx="690" cy="920" r="18" />
+          <circle class="circuit-node" cx="690" cy="920" r="5" fill="#38bdf8" />
+          <circle class="circuit-node" cx="970" cy="310" r="20" />
+          <circle class="circuit-node circuit-node-delay" cx="230" cy="1140" r="26" stroke="#e879f9" />
+          <circle class="circuit-node" cx="230" cy="1140" r="6" fill="#f0abfc" />
+        </g>
+      </svg>
+
+      <!-- Contenedor glassmórfico principal -->
+      <div class="glass-container">
+        <!-- =================================================================
+             BLOQUE 1: PRODUCTOS TECNOLÓGICOS E INFORMÁTICOS
+             ================================================================= -->
+        <section id="productos" class="section-block" aria-labelledby="title-productos">
+          <h2 id="title-productos" class="section-pill">
+            Productos Tecnologicos e Informaticos
+          </h2>
+
+          <div class="products-grid" id="productsGrid">
+            <!-- Tarjeta 1 -->
+            <article class="flip-card product-card" tabindex="0" role="button" aria-pressed="false">
+              <div class="flip-card-inner">
+                <div class="flip-face">
+                  <h3 class="card-title">Estaciones de Trabajo Pro</h3>
+                  <div class="product-thumb-wrap">
+                    <img
+                      src="https://images.unsplash.com/photo-1593642632823-8f785ba67e45?auto=format&fit=crop&w=700&q=80"
+                      alt="Estación de trabajo profesional en oficina" loading="lazy" data-fallback="workstation" />
+                  </div>
+                  <span class="flip-hint">Haz clic para ver detalle ↻</span>
+                </div>
+                <div class="flip-face flip-face-back">
+                  <h3 class="card-title">Estaciones de Trabajo Pro</h3>
+                  <p class="product-back-text">
+                    SYSTEM CORE ofrece una amplia gama de equipos de alto rendimiento configurados
+                    para cubrir todas las necesidades informáticas de su negocio, respaldados por
+                    nuestro departamento de soporte técnico especializado.
+                  </p>
+                  <span class="flip-hint">Clic para volver ↺</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Tarjeta 2 (Ejemplo demostrativo como en el mockup) -->
+            <article class="flip-card product-card" tabindex="0" role="button" aria-pressed="false">
+              <div class="flip-card-inner">
+                <div class="flip-face">
+                  <h3 class="card-title">Soporte y Servicios TI</h3>
+                  <div class="product-thumb-wrap">
+                    <img src="https://images.unsplash.com/photo-1551434678-e076c223a692?auto=format&fit=crop&w=700&q=80"
+                      alt="Equipo técnico brindando soporte informático" loading="lazy" data-fallback="support" />
+                  </div>
+                  <span class="flip-hint">Haz clic para ver detalle ↻</span>
+                </div>
+                <div class="flip-face flip-face-back">
+                  <h3 class="card-title">Soporte y Servicios TI</h3>
+                  <p class="product-back-text">
+                    SYSTEM CORE ofrece una amplia gama de servicios que cubrirá todas las
+                    necesidades informáticas de su negocio. Ponemos a su disposición nuestro
+                    departamento de soporte técnico que le permitirá afrontar con garantía los
+                    constantes cambios de las nuevas tecnologías.
+                  </p>
+                  <span class="flip-hint">Clic para volver ↺</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Tarjeta 3 -->
+            <article class="flip-card product-card" tabindex="0" role="button" aria-pressed="false">
+              <div class="flip-card-inner">
+                <div class="flip-face">
+                  <h3 class="card-title">Dispositivos Móviles Corporativos</h3>
+                  <div class="product-thumb-wrap">
+                    <img
+                      src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=700&q=80"
+                      alt="Smartphone con aplicaciones empresariales" loading="lazy" data-fallback="mobile" />
+                  </div>
+                  <span class="flip-hint">Haz clic para ver detalle ↻</span>
+                </div>
+                <div class="flip-face flip-face-back">
+                  <h3 class="card-title">Dispositivos Móviles Corporativos</h3>
+                  <p class="product-back-text">
+                    Suministro, aprovisionamiento y administración segura de teléfonos inteligentes y
+                    terminales de campo integrados con las herramientas operativas de su empresa.
+                  </p>
+                  <span class="flip-hint">Clic para volver ↺</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Tarjeta 4 -->
+            <article class="flip-card product-card" tabindex="0" role="button" aria-pressed="false">
+              <div class="flip-card-inner">
+                <div class="flip-face">
+                  <h3 class="card-title">Tablets y Diseño Digital</h3>
+                  <div class="product-thumb-wrap">
+                    <img src="https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?auto=format&fit=crop&w=700&q=80"
+                      alt="Tablet digital utilizada con lápiz táctil" loading="lazy" data-fallback="tablet" />
+                  </div>
+                  <span class="flip-hint">Haz clic para ver detalle ↻</span>
+                </div>
+                <div class="flip-face flip-face-back">
+                  <h3 class="card-title">Tablets y Diseño Digital</h3>
+                  <p class="product-back-text">
+                    Soluciones táctiles versátiles para diseño, arquitectura, supervisión en obra y
+                    gestión comercial móvil con sincronización en tiempo real.
+                  </p>
+                  <span class="flip-hint">Clic para volver ↺</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Tarjeta 5 (Oculta inicialmente - "Mostrar mas") -->
+            <article class="flip-card product-card is-hidden-card" tabindex="0" role="button" aria-pressed="false">
+              <div class="flip-card-inner">
+                <div class="flip-face">
+                  <h3 class="card-title">Servidores e Infraestructura</h3>
+                  <div class="product-thumb-wrap">
+                    <img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=700&q=80"
+                      alt="Centro de datos y racks de servidores" loading="lazy" data-fallback="server" />
+                  </div>
+                  <span class="flip-hint">Haz clic para ver detalle ↻</span>
+                </div>
+                <div class="flip-face flip-face-back">
+                  <h3 class="card-title">Servidores e Infraestructura</h3>
+                  <p class="product-back-text">
+                    Implementación de servidores locales y cloud, virtualización, respaldo
+                    automatizado y monitoreo continuo para garantizar la continuidad operativa.
+                  </p>
+                  <span class="flip-hint">Clic para volver ↺</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Tarjeta 6 (Oculta inicialmente - "Mostrar mas") -->
+            <article class="flip-card product-card is-hidden-card" tabindex="0" role="button" aria-pressed="false">
+              <div class="flip-card-inner">
+                <div class="flip-face">
+                  <h3 class="card-title">Redes y Ciberseguridad</h3>
+                  <div class="product-thumb-wrap">
+                    <img
+                      src="https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=700&q=80"
+                      alt="Seguridad digital y monitoreo de red" loading="lazy" data-fallback="security" />
+                  </div>
+                  <span class="flip-hint">Haz clic para ver detalle ↻</span>
+                </div>
+                <div class="flip-face flip-face-back">
+                  <h3 class="card-title">Redes y Ciberseguridad</h3>
+                  <p class="product-back-text">
+                    Firewalls perimetrales, segmentación de redes Wi-Fi empresariales, VPNs seguras y
+                    políticas de protección de activos digitales.
+                  </p>
+                  <span class="flip-hint">Clic para volver ↺</span>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <button type="button" class="show-more-btn" id="showMoreBtn" aria-expanded="false">
+            Mostrar mas
+          </button>
+        </section>
+
+        <!-- =================================================================
+             BLOQUE 2: PLATAFORMAS DE DESARROLLO
+             ================================================================= -->
+        <section id="plataformas" class="section-block" aria-labelledby="title-plataformas">
+          <h2 id="title-plataformas" class="section-pill">Plataformas de Desarrollo</h2>
+
+          <div class="platforms-grid">
+            <!-- Desktop -->
+            <div class="platform-item">
+              <div class="flip-card platform-circle" tabindex="0" role="button" aria-pressed="false">
+                <div class="flip-card-inner">
+                  <div class="flip-face">
+                    <svg class="platform-icon" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+                      <rect x="10" y="18" width="80" height="52" rx="6" stroke="currentColor" stroke-width="4.5" />
+                      <path d="M50 70 V84" stroke="currentColor" stroke-width="5" stroke-linecap="round" />
+                      <path d="M32 85 H68" stroke="currentColor" stroke-width="5" stroke-linecap="round" />
+                    </svg>
+                  </div>
+                  <div class="flip-face flip-face-back">
+                    <p class="platform-back-desc">
+                      Aplicaciones nativas de alto desempeño para Windows y entornos corporativos.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <span class="platform-label">Desktop</span>
+            </div>
+
+            <!-- Web -->
+            <div class="platform-item">
+              <div class="flip-card platform-circle" tabindex="0" role="button" aria-pressed="false">
+                <div class="flip-card-inner">
+                  <div class="flip-face">
+                    <svg class="platform-icon" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+                      <circle cx="50" cy="50" r="38" stroke="currentColor" stroke-width="4.5" />
+                      <ellipse cx="50" cy="50" rx="18" ry="38" stroke="currentColor" stroke-width="4.2" />
+                      <path d="M12 50 H88" stroke="currentColor" stroke-width="4.2" />
+                      <path d="M18 32 H82" stroke="currentColor" stroke-width="4" />
+                      <path d="M18 68 H82" stroke="currentColor" stroke-width="4" />
+                    </svg>
+                  </div>
+                  <div class="flip-face flip-face-back">
+                    <p class="platform-back-desc">
+                      Portales web modernos, intranets, APIs REST y plataformas cloud escalables.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <span class="platform-label">Web</span>
+            </div>
+
+            <!-- Móvil (Android / iOS dividido en diagonal) -->
+            <div class="platform-item">
+              <div class="flip-card platform-circle" tabindex="0" role="button" aria-pressed="false">
+                <div class="flip-card-inner">
+                  <div class="flip-face">
+                    <svg class="platform-icon" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+                      <!-- Línea divisoria diagonal -->
+                      <path d="M22 80 L78 20" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+                      <!-- Robot estilo Android arriba izquierda -->
+                      <g transform="translate(15, 16)" fill="currentColor">
+                        <path d="M9 12 C9 6.5, 25 6.5, 25 12 Z" />
+                        <path d="M12 7 L9.5 3 M22 7 L24.5 3" stroke="currentColor" stroke-width="2.2"
+                          stroke-linecap="round" />
+                        <circle cx="13.5" cy="9.8" r="1" fill="#8ae8ff" />
+                        <circle cx="20.5" cy="9.8" r="1" fill="#8ae8ff" />
+                        <rect x="9" y="13.5" width="16" height="13" rx="2.5" />
+                        <rect x="4.5" y="14" width="3" height="10" rx="1.5" />
+                        <rect x="26.5" y="14" width="3" height="10" rx="1.5" />
+                        <rect x="12" y="27" width="3.5" height="6" rx="1.7" />
+                        <rect x="18.5" y="27" width="3.5" height="6" rx="1.7" />
+                      </g>
+                      <!-- Manzana estilo iOS abajo derecha -->
+                      <g transform="translate(55, 53)" fill="currentColor">
+                        <path d="M17 5 C18.5 2, 21.5 1, 23 1 C23.2 3.5, 21 6, 17 5 Z" />
+                        <path
+                          d="M17.5 7.5 C15 7.5, 13.5 6.3, 11.2 6.3 C7.5 6.3, 4.5 9.5, 4.5 15 C4.5 21, 8.2 27.5, 11.4 27.5 C13.1 27.5, 14 26.5, 16.3 26.5 C18.5 26.5, 19.3 27.5, 21.2 27.5 C24.3 27.5, 27.4 22.3, 27.9 20.5 C24 18.9, 23.6 13.6, 27.5 11.7 C26 9.1, 23.4 6.5, 20.8 6.5 C19.1 6.5, 18.2 7.5, 17.5 7.5 Z" />
+                      </g>
+                    </svg>
+                  </div>
+                  <div class="flip-face flip-face-back">
+                    <p class="platform-back-desc">
+                      Apps móviles multiplataforma para Android e iOS conectadas a sus sistemas.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <span class="platform-label">Movil</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================
+             BLOQUE 3: ENFOQUES
+             ================================================================= -->
+        <section id="enfoques" class="section-block" aria-labelledby="title-enfoques">
+          <h2 id="title-enfoques" class="section-pill">Enfoques</h2>
+
+          <div class="approaches-grid">
+            <!-- Enfoque 1: Transacción de datos -->
+            <article class="flip-card approach-card" tabindex="0" role="button" aria-pressed="false">
+              <div class="flip-card-inner">
+                <div class="flip-face">
+                  <h3 class="card-title">Transaccion de datos</h3>
+                  <div class="approach-icon-wrap">
+                    <svg viewBox="0 0 140 120" fill="none" aria-hidden="true">
+                      <!-- Rack servidor izquierdo -->
+                      <rect x="18" y="18" width="58" height="22" rx="4" fill="currentColor" />
+                      <circle cx="29" cy="29" r="3.2" fill="#8ae8ff" />
+                      <circle cx="40" cy="29" r="3.2" fill="#8ae8ff" />
+                      <rect x="18" y="46" width="58" height="22" rx="4" fill="currentColor" />
+                      <circle cx="29" cy="57" r="3.2" fill="#8ae8ff" />
+                      <circle cx="40" cy="57" r="3.2" fill="#8ae8ff" />
+                      <rect x="18" y="74" width="58" height="22" rx="4" fill="currentColor" />
+                      <circle cx="29" cy="85" r="3.2" fill="#8ae8ff" />
+                      <circle cx="40" cy="85" r="3.2" fill="#8ae8ff" />
+                      <!-- Cilindro de base de datos superpuesto -->
+                      <ellipse cx="90" cy="48" rx="30" ry="11" fill="#8ae8ff" stroke="currentColor" stroke-width="5" />
+                      <path d="M60 48 V94 C60 100.5, 120 100.5, 120 94 V48" fill="#ffffff" stroke="currentColor"
+                        stroke-width="5" />
+                      <ellipse cx="90" cy="48" rx="30" ry="11" fill="#ffffff" stroke="currentColor" stroke-width="5" />
+                      <path d="M60 64 C60 70.5, 120 70.5, 120 64" stroke="currentColor" stroke-width="4.5" />
+                      <path d="M60 79 C60 85.5, 120 85.5, 120 79" stroke="currentColor" stroke-width="4.5" />
+                    </svg>
+                  </div>
+                  <span class="flip-hint">Haz clic para ver enfoque ↻</span>
+                </div>
+                <div class="flip-face flip-face-back">
+                  <h3 class="card-title">Transaccion de datos</h3>
+                  <p class="product-back-text">
+                    Arquitecturas transaccionales seguras y consistentes (ACID) para garantizar
+                    integridad, trazabilidad, sincronización de bases de datos y alta disponibilidad
+                    en operaciones críticas.
+                  </p>
+                  <span class="flip-hint">Clic para volver ↺</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Enfoque 2: Consulta en medios inalámbricos -->
+            <article class="flip-card approach-card" tabindex="0" role="button" aria-pressed="false">
+              <div class="flip-card-inner">
+                <div class="flip-face">
+                  <h3 class="card-title">
+                    Consulta en medios<br />inalambricos
+                  </h3>
+                  <div class="approach-icon-wrap">
+                    <svg viewBox="0 0 160 120" fill="none" aria-hidden="true">
+                      <!-- Ondas Wi-Fi -->
+                      <path d="M35 45 C42 36, 56 36, 63 45" stroke="currentColor" stroke-width="3.2"
+                        stroke-linecap="round" />
+                      <path d="M29 38 C39 26, 59 26, 69 38" stroke="currentColor" stroke-width="3.2"
+                        stroke-linecap="round" />
+                      <path d="M23 31 C36 16, 62 16, 75 31" stroke="currentColor" stroke-width="3.2"
+                        stroke-linecap="round" />
+                      <!-- Antenas -->
+                      <path d="M49 52 V76" stroke="currentColor" stroke-width="5" stroke-linecap="round" />
+                      <path d="M107 24 V76" stroke="currentColor" stroke-width="5" stroke-linecap="round" />
+                      <path d="M123 24 V76" stroke="currentColor" stroke-width="5" stroke-linecap="round" />
+                      <!-- Cuerpo del router -->
+                      <rect x="22" y="75" width="116" height="26" rx="9" fill="#ffffff" stroke="currentColor"
+                        stroke-width="4.5" />
+                      <!-- Indicadores LED -->
+                      <rect x="36" y="86" width="16" height="4" rx="2" fill="currentColor" />
+                      <circle cx="96" cy="88" r="3.5" fill="currentColor" />
+                      <circle cx="108" cy="88" r="3.5" fill="currentColor" />
+                      <circle cx="120" cy="88" r="3.5" fill="currentColor" />
+                    </svg>
+                  </div>
+                  <span class="flip-hint">Haz clic para ver enfoque ↻</span>
+                </div>
+                <div class="flip-face flip-face-back">
+                  <h3 class="card-title">Consulta en medios inalámbricos</h3>
+                  <p class="product-back-text">
+                    Acceso y consulta en tiempo real desde redes Wi-Fi corporativas, enlaces móviles
+                    y dispositivos portátiles con comunicación cifrada y baja latencia.
+                  </p>
+                  <span class="flip-hint">Clic para volver ↺</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <!-- =======================================================================
+       E. PIE DE PÁGINA (<footer>)
+       ======================================================================= -->
+  <footer id="contacto" class="site-footer">
+    <div class="footer-inner">
+      <!-- Izquierda: Isotipo en oscuro -->
+      <a href="#inicio" class="footer-brand" aria-label="Inicio System Core EIRL">
+        <img src="../../frontend/frontend_syco/public/assets/logos/logo-pie.png" alt="Logo System Core EIRL" />
+      </a>
+
+      <!-- Centro: Copyright -->
+      <p class="footer-copy">
+        <span>Copyright &copy; 2026 SystemCore EIRL - CZR all</span>
+        <span>rights reserved</span>
+      </p>
+
+      <!-- Derecha: Redes sociales oscuras -->
+      <div class="footer-socials" aria-label="Redes sociales de SystemCore">
+        <a href="https://www.facebook.com/profile.php?id=61597112762528" aria-label="Facebook">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path
+              d="M12 2C6.477 2 2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.879V14.89h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.989C18.343 21.129 22 16.99 22 12c0-5.523-4.477-10-10-10z" />
+          </svg>
+        </a>
+        <a href="https://www.instagram.com/sc_eirl/" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="5" />
+            <circle cx="12" cy="12" r="4" />
+            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+          </svg>
+        </a>
+        <a href="https://x.com/CoreEirl" aria-label="X (Twitter)">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path
+              d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+          </svg>
+        </a>
+        <a href="https://www.tiktok.com/@sc_eirl?is_from_webapp=1&sender_device=pc" class="social-link"
+          aria-label="Tiktok">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+            <path
+              d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =======================================================================
+       JAVASCRIPT: INTERACCIONES DE FLIP 3D, MENÚS, "MOSTRAR MAS" Y FALLBACK
+       ======================================================================= -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* ---------------------------------------------------------------------
+         1. Tarjetas giratorias 3D (Productos, Plataformas y Enfoques)
+         --------------------------------------------------------------------- */
+      const flipCards = document.querySelectorAll(".flip-card");
+
+      function toggleCard(card) {
+        const flipped = card.classList.toggle("is-flipped");
+        card.setAttribute("aria-pressed", String(flipped));
+      }
+
+      flipCards.forEach((card) => {
+        card.addEventListener("click", () => toggleCard(card));
+        card.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            toggleCard(card);
+          }
+        });
+      });
+
+      /* ---------------------------------------------------------------------
+         2. Botón "Mostrar mas" para revelar tarjetas adicionales de productos
+         --------------------------------------------------------------------- */
+      const showMoreBtn = document.getElementById("showMoreBtn");
+      const extraCards = document.querySelectorAll(".product-card.is-hidden-card");
+      let expanded = false;
+
+      if (showMoreBtn && extraCards.length > 0) {
+        showMoreBtn.addEventListener("click", () => {
+          expanded = !expanded;
+          extraCards.forEach((card) => {
+            if (expanded) {
+              card.classList.remove("is-hidden-card");
+              card.classList.add("is-revealed");
+            } else {
+              card.classList.remove("is-revealed", "is-flipped");
+              card.classList.add("is-hidden-card");
+              card.setAttribute("aria-pressed", "false");
+            }
+          });
+          showMoreBtn.textContent = expanded ? "Mostrar menos" : "Mostrar mas";
+          showMoreBtn.setAttribute("aria-expanded", String(expanded));
+        });
+      }
+
+      /* ---------------------------------------------------------------------
+         3. Menús desplegables accesibles y menú hamburguesa móvil
+         --------------------------------------------------------------------- */
+      const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+      const mainNav = document.getElementById("mainNav");
+      const navItems = document.querySelectorAll(".nav-item");
+
+      if (mobileMenuBtn && mainNav) {
+        mobileMenuBtn.addEventListener("click", () => {
+          const isOpen = mainNav.classList.toggle("mobile-open");
+          mobileMenuBtn.setAttribute("aria-expanded", String(isOpen));
+        });
+      }
+
+      navItems.forEach((item) => {
+        const trigger = item.querySelector(".nav-trigger");
+        if (!trigger) return;
+
+        trigger.addEventListener("click", (event) => {
+          event.stopPropagation();
+          const willOpen = !item.classList.contains("open");
+          navItems.forEach((other) => {
+            other.classList.remove("open");
+            const btn = other.querySelector(".nav-trigger");
+            if (btn) btn.setAttribute("aria-expanded", "false");
+          });
+          if (willOpen) {
+            item.classList.add("open");
+            trigger.setAttribute("aria-expanded", "true");
+          }
+        });
+      });
+
+      document.addEventListener("click", () => {
+        navItems.forEach((item) => {
+          item.classList.remove("open");
+          const btn = item.querySelector(".nav-trigger");
+          if (btn) btn.setAttribute("aria-expanded", "false");
+        });
+      });
+
+      /* ---------------------------------------------------------------------
+         4. Respaldo SVG offline para imágenes externas si fallara la red
+         --------------------------------------------------------------------- */
+      const fallbackSvgByKey = {
+        hero: createSvgFallback("#040717", "#6366f1", "SYSTEM CORE EIRL"),
+        workstation: createSvgFallback("#0f172a", "#38bdf8", "Estaciones de Trabajo"),
+        support: createSvgFallback("#111827", "#a855f7", "Soporte Técnico TI"),
+        mobile: createSvgFallback("#090d16", "#22d3ee", "Movilidad Corporativa"),
+        tablet: createSvgFallback("#1e1b4b", "#c084fc", "Diseño y Gestión Táctil"),
+        server: createSvgFallback("#020617", "#60a5fa", "Servidores y Cloud"),
+        security: createSvgFallback("#0f172a", "#818cf8", "Ciberseguridad y Redes"),
+      };
+
+      function createSvgFallback(bg, accent, label) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="380" viewBox="0 0 640 380">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${bg}"/>
+              <stop offset="100%" stop-color="${accent}" stop-opacity="0.45"/>
+            </linearGradient>
+          </defs>
+          <rect width="640" height="380" fill="url(#g)"/>
+          <circle cx="320" cy="160" r="52" fill="none" stroke="${accent}" stroke-width="6"/>
+          <circle cx="320" cy="160" r="18" fill="${accent}"/>
+          <text x="320" y="265" text-anchor="middle" fill="#f8fafc" font-family="sans-serif" font-size="24" font-weight="700">${label}</text>
+        </svg>`;
+        return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+      }
+
+      document.querySelectorAll("img[data-fallback]").forEach((img) => {
+        img.addEventListener("error", () => {
+          const key = img.getAttribute("data-fallback");
+          if (key && fallbackSvgByKey[key] && img.src !== fallbackSvgByKey[key]) {
+            img.src = fallbackSvgByKey[key];
+          }
+        });
+      });
+
+      /* ---------------------------------------------------------------------
+         5. Foco luminoso interactivo en la sección de circuitos
+         --------------------------------------------------------------------- */
+      const circuitsStage = document.getElementById("circuitsStage");
+      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      if (circuitsStage && !prefersReducedMotion) {
+        let rafPending = false;
+        let targetX = "50%";
+        let targetY = "35%";
+
+        circuitsStage.addEventListener("pointermove", (event) => {
+          const rect = circuitsStage.getBoundingClientRect();
+          targetX = `${(((event.clientX - rect.left) / rect.width) * 100).toFixed(2)}%`;
+          targetY = `${(((event.clientY - rect.top) / rect.height) * 100).toFixed(2)}%`;
+
+          if (!rafPending) {
+            rafPending = true;
+            window.requestAnimationFrame(() => {
+              circuitsStage.style.setProperty("--mouse-x", targetX);
+              circuitsStage.style.setProperty("--mouse-y", targetY);
+              rafPending = false;
+            });
+          }
+        });
+      }
+
+      /* ---------------------------------------------------------------------
+         Animaciones de tarjetas: aparición escalonada al hacer scroll
+         --------------------------------------------------------------------- */
+
+      const revealTargets = document.querySelectorAll(
+        ".product-card:not(.is-hidden-card), .platform-item, .approach-card"
+      );
+      if (!prefersReducedMotion && "IntersectionObserver" in window) {
+        revealTargets.forEach((el, idx) => {
+          el.classList.add("reveal-on-scroll");
+          el.style.setProperty("--reveal-delay", `${(idx % 4) * 75}ms`);
+        });
+
+        const revealObserver = new IntersectionObserver(
+          (entries, observer) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.14, rootMargin: "0px 0px -30px 0px" }
+        );
+
+        revealTargets.forEach((el) => revealObserver.observe(el));
+      }
+
+      /* Inclinación 3D sutil al mover el cursor sobre las tarjetas */
+      if (!prefersReducedMotion) {
+        document.querySelectorAll(".flip-card").forEach((card) => {
+          const inner = card.querySelector(".flip-card-inner");
+          if (!inner) return;
+
+          card.addEventListener("pointermove", (event) => {
+            if (event.pointerType !== "mouse" || card.classList.contains("is-flipped")) {
+              inner.style.transform = "";
+              return;
+            }
+            const rect = card.getBoundingClientRect();
+            const px = (event.clientX - rect.left) / rect.width - 0.5;
+            const py = (event.clientY - rect.top) / rect.height - 0.5;
+            const rx = (-py * 8).toFixed(2);
+            const ry = (px * 8).toFixed(2);
+            inner.style.transform = `translateY(-6px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+          });
+
+          const resetTilt = () => {
+            inner.style.transform = "";
+          };
+          card.addEventListener("pointerleave", resetTilt);
+          card.addEventListener("click", resetTilt);
+        });
+      }
+    })();
+  </script>
+</body>
+
+</html>

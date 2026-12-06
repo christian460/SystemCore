@@ -1,0 +1,58 @@
+# Entornos virtuales y secretos
+env/
+venv/
+.env
+.env.*
+!.env.example
+!.env.docker.example
+.venv
+env.bak/
+venv.bak/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Base de datos local y respaldos
+db.sqlite3
+db.sqlite3-journal
+backups/
+
+# Django
+*.log
+local_settings.py
+media/
+staticfiles/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+
+# IDEs y SO
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db

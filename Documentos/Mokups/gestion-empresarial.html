@@ -1,0 +1,2578 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SYSTEM CORE EIRL</title>
+
+  <!-- Tipografía moderna desde Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700;1,800&display=swap"
+    rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       1. VARIABLES Y CONFIGURACIÓN BASE (PALETA VERDE ESMERALDA)
+       ========================================================================= */
+    :root {
+      --bg-header: #05080d;
+      --bg-dark: #021810;
+      --emerald-bright: #22c55e;
+      --emerald-mid: #10b981;
+      --emerald-deep: #059669;
+      --card-gradient: linear-gradient(135deg, #22c55e 0%, #10b981 52%, #059669 100%);
+      --circle-gradient: radial-gradient(circle at 38% 35%, #4ade80 0%, #22c55e 52%, #059669 100%);
+      --btn-gradient: linear-gradient(90deg, #38bdf8 0%, #60a5fa 60%, #818cf8 100%);
+      --text-light: #f8fafc;
+      --text-dark: #0f172a;
+      --footer-bg: #f3f4f6;
+      --radius-card: 24px;
+      --radius-shell: 36px;
+      --flip-transition: transform 0.65s cubic-bezier(0.4, 0.2, 0.2, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-light);
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    /* =========================================================================
+       2. BARRA DE NAVEGACIÓN SUPERIOR (<header>)
+       ========================================================================= */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: var(--bg-header);
+      border-bottom: 1px solid rgba(34, 197, 94, 0.18);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .header-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-shrink: 0;
+    }
+
+    .header-brand img {
+      width: 36px;
+      height: 36px;
+      display: block;
+      object-fit: contain;
+    }
+
+    .main-nav {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .nav-item {
+      position: relative;
+    }
+
+    .nav-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      color: #e2e8f0;
+      font-size: 0.92rem;
+      font-weight: 500;
+      padding: 0.45rem 0.25rem;
+      transition: color 0.2s ease;
+    }
+
+    .nav-trigger:hover,
+    .nav-trigger:focus-visible,
+    .nav-item.open .nav-trigger {
+      color: var(--emerald-bright);
+      outline: none;
+    }
+
+    .nav-chevron {
+      width: 12px;
+      height: 12px;
+      transition: transform 0.2s ease;
+    }
+
+    .nav-item.open .nav-chevron,
+    .nav-item:hover .nav-chevron {
+      transform: rotate(180deg);
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      top: calc(100% + 0.5rem);
+      left: 50%;
+      transform: translateX(-50%) translateY(6px);
+      min-width: 230px;
+      background: rgba(3, 18, 12, 0.97);
+      border: 1px solid rgba(34, 197, 94, 0.28);
+      border-radius: 14px;
+      padding: 0.5rem;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+    }
+
+    .nav-item:hover .dropdown-menu,
+    .nav-item.open .dropdown-menu {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .dropdown-menu a {
+      display: block;
+      padding: 0.55rem 0.85rem;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .dropdown-menu a:hover {
+      background: rgba(34, 197, 94, 0.18);
+      color: #ffffff;
+    }
+
+    .social-links {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    .social-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      color: #ffffff;
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+
+    .social-link:hover {
+      color: var(--emerald-bright);
+      transform: translateY(-1px);
+    }
+
+    .social-link svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+    }
+
+    .mobile-toggle {
+      display: none;
+      color: #ffffff;
+      padding: 0.4rem;
+    }
+
+    /* =========================================================================
+       3. SECCIÓN HERO / BANNER FINANCIERO VERDE NEÓN DINÁMICO
+       ========================================================================= */
+    .hero-banner {
+      position: relative;
+      min-height: 400px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3.5rem 0;
+      overflow: hidden;
+      background-color: #02180e;
+      background-image:
+        radial-gradient(circle at 72% 24%, rgba(74, 222, 128, 0.36) 0%, transparent 40%),
+        radial-gradient(circle at 22% 72%, rgba(34, 197, 94, 0.32) 0%, transparent 50%),
+        linear-gradient(180deg, #01120a 0%, #05351e 55%, #021a0f 100%);
+    }
+
+    .hero-banner::before {
+      content: "";
+      position: absolute;
+      inset: -56px;
+      background-image:
+        linear-gradient(rgba(74, 222, 128, 0.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(74, 222, 128, 0.12) 1px, transparent 1px);
+      background-size: 56px 56px;
+      animation: heroGridDrift 14s linear infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @keyframes heroGridDrift {
+      0% {
+        transform: translate3d(0, 0, 0);
+      }
+
+      100% {
+        transform: translate3d(56px, 56px, 0);
+      }
+    }
+
+    .hero-aurora {
+      position: absolute;
+      inset: -30%;
+      background:
+        radial-gradient(circle at 30% 40%, rgba(16, 185, 129, 0.28), transparent 45%),
+        radial-gradient(circle at 75% 60%, rgba(134, 239, 172, 0.22), transparent 42%);
+      filter: blur(42px);
+      animation: heroAuroraFlow 11s ease-in-out infinite alternate;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @keyframes heroAuroraFlow {
+      0% {
+        transform: translate3d(-4%, -3%, 0) scale(1);
+        opacity: 0.72;
+      }
+
+      100% {
+        transform: translate3d(5%, 4%, 0) scale(1.12);
+        opacity: 1;
+      }
+    }
+
+    .hero-canvas,
+    .finance-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .hero-chart-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.92;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hero-bar {
+      transform-box: fill-box;
+      transform-origin: bottom center;
+      animation: heroBarBreath 2.8s ease-in-out infinite alternate;
+    }
+
+    .hero-bar-alt {
+      animation-duration: 3.6s;
+      animation-delay: -1.4s;
+    }
+
+    .hero-bar-delay {
+      animation-duration: 3.1s;
+      animation-delay: -0.7s;
+    }
+
+    @keyframes heroBarBreath {
+      0% {
+        transform: scaleY(0.68);
+        opacity: 0.28;
+      }
+
+      100% {
+        transform: scaleY(1.12);
+        opacity: 0.62;
+      }
+    }
+
+    .hero-trend-pulse {
+      stroke-dasharray: 140 440;
+      stroke-dashoffset: 580;
+      animation: financeFlow 4.2s linear infinite;
+    }
+
+    .hero-trend-pulse-rev {
+      stroke-dasharray: 100 480;
+      stroke-dashoffset: 0;
+      animation: heroFlowRev 6s linear infinite;
+    }
+
+    @keyframes heroFlowRev {
+      to {
+        stroke-dashoffset: 580;
+      }
+    }
+
+    .hero-node-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: nodePing 2.6s ease-in-out infinite;
+    }
+
+    .hero-node-pulse-delay {
+      animation-delay: -1.3s;
+    }
+
+    @keyframes nodePing {
+
+      0%,
+      100% {
+        transform: scale(0.85);
+        opacity: 0.55;
+      }
+
+      50% {
+        transform: scale(1.55);
+        opacity: 1;
+      }
+    }
+
+    .hero-flare {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: flarePulse 3.4s ease-in-out infinite;
+    }
+
+    @keyframes flarePulse {
+
+      0%,
+      100% {
+        transform: scale(0.85) rotate(0deg);
+        opacity: 0.65;
+      }
+
+      50% {
+        transform: scale(1.28) rotate(22deg);
+        opacity: 1;
+      }
+    }
+
+    .hero-overlay-band {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      background: linear-gradient(90deg,
+          rgba(2, 18, 11, 0.9) 0%,
+          rgba(4, 28, 18, 0.8) 50%,
+          rgba(2, 18, 11, 0.9) 100%);
+      border-top: 1px solid rgba(34, 197, 94, 0.34);
+      border-bottom: 1px solid rgba(34, 197, 94, 0.34);
+      box-shadow: inset 0 0 36px rgba(16, 185, 129, 0.12);
+      backdrop-filter: blur(4px);
+      padding: 1.9rem 1.5rem;
+      overflow: hidden;
+    }
+
+    .hero-overlay-band::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 35%, rgba(74, 222, 128, 0.12) 50%, transparent 65%);
+      transform: translateX(-100%);
+      animation: heroBandSweep 7.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes heroBandSweep {
+
+      0%,
+      60% {
+        transform: translateX(-100%);
+      }
+
+      100% {
+        transform: translateX(100%);
+      }
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2.5rem;
+    }
+
+    .hero-logo-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      flex-shrink: 0;
+      animation: heroLogoIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .hero-logo-img {
+      width: 210px;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 0 18px rgba(34, 197, 94, 0.35));
+      animation: heroLogoFloat 4.6s ease-in-out infinite;
+    }
+
+    @keyframes heroLogoIn {
+      from {
+        opacity: 0;
+        transform: translateX(-28px) scale(0.95);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+      }
+    }
+
+    @keyframes heroLogoFloat {
+
+      0%,
+      100% {
+        transform: translateY(0);
+        filter: drop-shadow(0 0 16px rgba(34, 197, 94, 0.3));
+      }
+
+      50% {
+        transform: translateY(-6px);
+        filter: drop-shadow(0 0 28px rgba(74, 222, 128, 0.65));
+      }
+    }
+
+    .hero-brand-name {
+      margin-top: 0.35rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      line-height: 1.05;
+      color: var(--emerald-bright);
+    }
+
+    .hero-brand-name .line-1,
+    .hero-brand-name .line-2 {
+      display: block;
+      font-size: 1.55rem;
+    }
+
+    .hero-brand-sub {
+      display: block;
+      margin-top: 0.15rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.48em;
+      color: #86efac;
+    }
+
+    .hero-title {
+      font-size: clamp(2.1rem, 4.8vw, 3.6rem);
+      font-weight: 800;
+      font-style: italic;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      text-align: right;
+      color: #ffffff;
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.65);
+      animation: heroTitleIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+    }
+
+    .hero-title span {
+      display: block;
+      background: linear-gradient(90deg, #4ade80 0%, #bbf7d0 35%, #22c55e 68%, #4ade80 100%);
+      background-size: 220% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 4px 18px rgba(34, 197, 94, 0.32));
+      animation: heroEmeraldShimmer 5.5s linear infinite;
+    }
+
+    @keyframes heroTitleIn {
+      from {
+        opacity: 0;
+        transform: translateX(28px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes heroEmeraldShimmer {
+      0% {
+        background-position: 0% 50%;
+      }
+
+      100% {
+        background-position: 220% 50%;
+      }
+    }
+
+    /* =========================================================================
+       4. BANDA BLANCA DE MARCAS EN MOVIMIENTO CONTINUO (MARQUEE)
+       ========================================================================= */
+    .brands-section {
+      background-color: #ffffff;
+      padding: 1.65rem 0;
+      overflow: hidden;
+      border-top: 1px solid #e2e8f0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .marquee-viewport {
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+      mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
+    }
+
+    .marquee-track {
+      display: flex;
+      align-items: center;
+      width: max-content;
+      animation: brandsScroll 26s linear infinite;
+    }
+
+    .marquee-viewport:hover .marquee-track {
+      animation-play-state: paused;
+    }
+
+    .marquee-group {
+      display: flex;
+      align-items: center;
+      gap: 4.2rem;
+      padding-right: 4.2rem;
+    }
+
+    .brand-logo-item {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 44px;
+      color: #0f172a;
+      opacity: 0.92;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .brand-logo-item:hover {
+      opacity: 1;
+      transform: scale(1.04);
+    }
+
+    @keyframes brandsScroll {
+      0% {
+        transform: translateX(0);
+      }
+
+      100% {
+        transform: translateX(-50%);
+      }
+    }
+
+    /* =========================================================================
+       5. CONTENEDOR PRINCIPAL CON FONDO FINANCIERO / ESTADÍSTICO DINÁMICO
+       ========================================================================= */
+    .finance-stage {
+      --mouse-x: 50%;
+      --mouse-y: 35%;
+      position: relative;
+      padding: 3.5rem 1.25rem 4.25rem;
+      background-color: #021910;
+      background-image:
+        radial-gradient(ellipse at 18% 22%, rgba(74, 222, 128, 0.24) 0%, transparent 48%),
+        radial-gradient(ellipse at 82% 76%, rgba(34, 197, 94, 0.3) 0%, transparent 50%),
+        radial-gradient(ellipse at 48% 48%, rgba(16, 185, 129, 0.2) 0%, transparent 55%),
+        linear-gradient(165deg, #01140c 0%, #063822 48%, #021a10 100%);
+      overflow: hidden;
+    }
+
+    .finance-stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(620px circle at var(--mouse-x) var(--mouse-y),
+          rgba(74, 222, 128, 0.24),
+          rgba(16, 185, 129, 0.1) 42%,
+          transparent 72%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .finance-stage::after {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: conic-gradient(from 90deg at 50% 50%,
+          transparent 0deg,
+          rgba(74, 222, 128, 0.08) 70deg,
+          transparent 140deg,
+          rgba(16, 185, 129, 0.07) 230deg,
+          transparent 320deg);
+      animation: finAuroraRotate 26s linear infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @keyframes finAuroraRotate {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .finance-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(72px);
+      opacity: 0.46;
+      pointer-events: none;
+      z-index: 0;
+      will-change: transform;
+    }
+
+    .finance-orb-1 {
+      width: 480px;
+      height: 480px;
+      top: 4%;
+      left: -10%;
+      background: radial-gradient(circle, rgba(34, 197, 94, 0.85), transparent 70%);
+      animation: finOrbOne 14s ease-in-out infinite alternate;
+    }
+
+    .finance-orb-2 {
+      width: 450px;
+      height: 450px;
+      top: 40%;
+      right: -8%;
+      background: radial-gradient(circle, rgba(74, 222, 128, 0.78), transparent 70%);
+      animation: finOrbTwo 17s ease-in-out infinite alternate;
+    }
+
+    .finance-orb-3 {
+      width: 500px;
+      height: 500px;
+      bottom: 0%;
+      left: 24%;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.82), transparent 70%);
+      animation: finOrbThree 15s ease-in-out infinite alternate;
+    }
+
+    @keyframes finOrbOne {
+      0% {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+
+      100% {
+        transform: translate3d(95px, 110px, 0) scale(1.18);
+      }
+    }
+
+    @keyframes finOrbTwo {
+      0% {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+
+      100% {
+        transform: translate3d(-95px, -85px, 0) scale(1.16);
+      }
+    }
+
+    @keyframes finOrbThree {
+      0% {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+
+      100% {
+        transform: translate3d(85px, -95px, 0) scale(1.16);
+      }
+    }
+
+    .finance-bg-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.9;
+      pointer-events: none;
+      z-index: 1;
+      transition: transform 0.18s ease-out;
+    }
+
+    .finance-grid-drift {
+      animation: finGridBreath 9s ease-in-out infinite alternate;
+    }
+
+    @keyframes finGridBreath {
+      0% {
+        opacity: 0.11;
+      }
+
+      100% {
+        opacity: 0.22;
+      }
+    }
+
+    .finance-metric {
+      animation: finMetricPulse 4.4s ease-in-out infinite alternate;
+    }
+
+    .finance-metric-alt {
+      animation-delay: -2.2s;
+      animation-duration: 5.6s;
+    }
+
+    @keyframes finMetricPulse {
+      0% {
+        opacity: 0.18;
+      }
+
+      100% {
+        opacity: 0.44;
+      }
+    }
+
+    .finance-ring-spin {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: finRingSpin 22s linear infinite;
+    }
+
+    .finance-ring-spin-rev {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: finRingSpin 15s linear infinite reverse;
+    }
+
+    @keyframes finRingSpin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .finance-trend-pulse {
+      stroke-dasharray: 160 500;
+      stroke-dashoffset: 660;
+      animation: financeFlow 4.8s linear infinite;
+    }
+
+    .finance-trend-pulse-slow {
+      stroke-dasharray: 130 540;
+      stroke-dashoffset: 670;
+      animation: financeFlow 7.2s linear infinite;
+      animation-delay: -2.4s;
+    }
+
+    @keyframes financeFlow {
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    .finance-spark {
+      animation: sparkFloat 5.2s ease-in-out infinite alternate;
+    }
+
+    .finance-spark-delay {
+      animation-delay: -2.6s;
+      animation-duration: 6.8s;
+    }
+
+    @keyframes sparkFloat {
+      0% {
+        opacity: 0.2;
+        transform: translateY(0px);
+      }
+
+      100% {
+        opacity: 0.85;
+        transform: translateY(-14px);
+      }
+    }
+
+    .glass-container {
+      position: relative;
+      z-index: 2;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 2.75rem 2.25rem 3.5rem;
+      border-radius: var(--radius-shell);
+      background: rgba(6, 40, 26, 0.22);
+      border: 1px solid rgba(74, 222, 128, 0.24);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(167, 243, 208, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 3.25rem;
+    }
+
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .section-pill {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0.62rem 1.85rem;
+      margin-bottom: 2.15rem;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #4ade80 0%, #22c55e 55%, #16a34a 100%);
+      color: var(--text-dark);
+      font-size: 0.96rem;
+      font-weight: 800;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35), 0 0 18px rgba(74, 222, 128, 0.35);
+      line-height: 1.25;
+      transition: transform 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .section-pill::after {
+      content: "";
+      position: absolute;
+      top: -20%;
+      left: -60%;
+      width: 45%;
+      height: 140%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+      transform: skewX(-22deg);
+      animation: pillSheen 4.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .section-pill:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.42), 0 0 26px rgba(74, 222, 128, 0.55);
+    }
+
+    @keyframes pillSheen {
+
+      0%,
+      62% {
+        left: -60%;
+      }
+
+      100% {
+        left: 135%;
+      }
+    }
+
+    /* =========================================================================
+       6. BLOQUE 1: SOLUCIONES PARA SU PROYECTO (TARJETAS VERDE ESMERALDA 3D)
+       ========================================================================= */
+    .products-grid {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.75rem;
+    }
+
+    .flip-card {
+      perspective: 1200px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .flip-card.product-card {
+      height: 245px;
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .flip-card:not(.is-flipped):hover .flip-card-inner {
+      transform: translateY(-6px) rotateX(4deg);
+    }
+
+    .flip-card.is-flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-card:focus-visible .flip-face {
+      box-shadow: 0 0 0 3px #ffffff, 0 14px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: var(--radius-card);
+      background: var(--card-gradient);
+      color: #ffffff;
+      padding: 1.1rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 16px 34px rgba(2, 24, 16, 0.55);
+      border: 1px solid rgba(134, 239, 172, 0.38);
+      transition: box-shadow 0.32s ease, border-color 0.32s ease;
+    }
+
+    .flip-face::after {
+      content: "";
+      position: absolute;
+      top: -30%;
+      left: -85%;
+      width: 55%;
+      height: 160%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+      transform: skewX(-24deg);
+      transition: left 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .flip-card:hover .flip-face {
+      border-color: rgba(167, 243, 208, 0.85);
+      box-shadow: 0 22px 44px rgba(2, 24, 16, 0.65), 0 0 26px rgba(74, 222, 128, 0.34);
+    }
+
+    .flip-card:hover .flip-face::after {
+      left: 145%;
+    }
+
+    .flip-face-back {
+      transform: rotateY(180deg);
+      justify-content: center;
+      text-align: center;
+      gap: 0.65rem;
+      padding: 1.25rem 1.35rem;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #ffffff;
+      text-align: center;
+      line-height: 1.25;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .product-thumb-wrap {
+      width: 100%;
+      height: 138px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #022c22;
+      box-shadow: 0 8px 18px rgba(2, 24, 16, 0.35);
+    }
+
+    .product-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+
+    .flip-card:hover .product-thumb-wrap img {
+      transform: scale(1.04);
+    }
+
+    .flip-hint {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: rgba(236, 253, 245, 0.85);
+    }
+
+    .product-back-text {
+      font-size: 0.82rem;
+      font-weight: 500;
+      line-height: 1.45;
+      color: #f0fdf4;
+    }
+
+    .product-card.is-hidden-card {
+      display: none;
+    }
+
+    .product-card.is-revealed {
+      animation: fadeSlideUp 0.4s ease forwards;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .show-more-btn {
+      position: relative;
+      overflow: hidden;
+      margin-top: 2rem;
+      padding: 0.62rem 1.85rem;
+      border-radius: 999px;
+      background: var(--btn-gradient);
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.35);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      animation: btnPulseGlow 3.2s ease-in-out infinite;
+    }
+
+    .show-more-btn::after {
+      content: "";
+      position: absolute;
+      top: -20%;
+      left: -75%;
+      width: 50%;
+      height: 140%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+      transform: skewX(-22deg);
+      transition: left 0.55s ease;
+      pointer-events: none;
+    }
+
+    .show-more-btn:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 14px 30px rgba(56, 189, 248, 0.55);
+    }
+
+    .show-more-btn:hover::after {
+      left: 140%;
+    }
+
+    @keyframes btnPulseGlow {
+
+      0%,
+      100% {
+        box-shadow: 0 8px 20px rgba(56, 189, 248, 0.35);
+      }
+
+      50% {
+        box-shadow: 0 10px 26px rgba(56, 189, 248, 0.58);
+      }
+    }
+
+    /* =========================================================================
+       7. BLOQUE 2: OFRECEMOS (CÍRCULOS VERDE BRILLANTE CON ÍCONOS BLANCOS)
+       ========================================================================= */
+    .pillars-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2rem;
+      justify-items: center;
+    }
+
+    .pillar-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.9rem;
+      text-align: center;
+    }
+
+    .flip-card.pillar-circle {
+      width: 176px;
+      height: 176px;
+    }
+
+    .flip-card.pillar-circle .flip-face {
+      border-radius: 50%;
+      background: var(--circle-gradient);
+      padding: 1.25rem;
+      justify-content: center;
+    }
+
+    .pillar-icon {
+      width: 96px;
+      height: 96px;
+      color: #ffffff;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+    }
+
+    .flip-card.pillar-circle:hover .pillar-icon {
+      transform: scale(1.1) translateY(-2px);
+      filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.55));
+    }
+
+    .pillar-back-desc {
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1.35;
+      color: #ffffff;
+      text-align: center;
+    }
+
+    .pillar-label {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.2;
+      text-shadow:
+        -1.5px -1.5px 0 #021810,
+        1.5px -1.5px 0 #021810,
+        -1.5px 1.5px 0 #021810,
+        1.5px 1.5px 0 #021810,
+        0 4px 12px rgba(0, 0, 0, 0.85);
+    }
+
+    /* =========================================================================
+       8. BLOQUE 3: CONTAMOS (TARJETAS VERDE ESMERALDA 3D)
+       ========================================================================= */
+    .approaches-grid {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.75rem;
+    }
+
+    .flip-card.approach-card {
+      height: 230px;
+    }
+
+    .flip-card.approach-card .flip-face {
+      padding: 1.15rem 1.25rem;
+      justify-content: space-between;
+    }
+
+    .flip-card.approach-card .flip-face-front svg {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+    }
+
+    .flip-card.approach-card:hover .flip-face-front svg {
+      transform: scale(1.08) translateY(-3px);
+      filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.5));
+    }
+
+    .reveal-on-scroll {
+      opacity: 0;
+      transform: translateY(26px) scale(0.97);
+      transition:
+        opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transition-delay: var(--reveal-delay, 0ms);
+    }
+
+    .reveal-on-scroll.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .approach-icon-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .approach-icon-wrap svg {
+      width: 112px;
+      height: 98px;
+      color: #ffffff;
+    }
+
+    /* =========================================================================
+       9. PIE DE PÁGINA (<footer>)
+       ========================================================================= */
+    .site-footer {
+      background-color: var(--footer-bg);
+      color: var(--text-dark);
+      border-top: 1px solid #d1d5db;
+    }
+
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+    }
+
+    .footer-brand {
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .footer-brand img {
+      width: 34px;
+      height: 34px;
+      display: block;
+      object-fit: contain;
+    }
+
+    .footer-copy {
+      text-align: center;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: #1f2937;
+      line-height: 1.4;
+    }
+
+    .footer-copy span {
+      display: block;
+    }
+
+    .footer-socials {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .footer-socials a {
+      color: #090d16;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .footer-socials a:hover {
+      opacity: 0.72;
+      transform: translateY(-1px);
+    }
+
+    .footer-socials svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+    }
+
+    /* =========================================================================
+       10. RESPONSIVIDAD
+       ========================================================================= */
+    @media (max-width: 860px) {
+      .hero-content {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .hero-title {
+        text-align: center;
+      }
+
+      .pillars-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1.25rem;
+      }
+
+      .flip-card.pillar-circle {
+        width: 146px;
+        height: 146px;
+      }
+
+      .pillar-icon {
+        width: 78px;
+        height: 78px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .main-nav {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: rgba(5, 8, 13, 0.98);
+        border-bottom: 1px solid rgba(34, 197, 94, 0.16);
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.25rem;
+        padding: 0.85rem 1.25rem 1.25rem;
+        display: none;
+      }
+
+      .main-nav.mobile-open {
+        display: flex;
+      }
+
+      .nav-trigger {
+        width: 100%;
+        justify-content: space-between;
+        padding: 0.65rem 0.4rem;
+      }
+
+      .dropdown-menu {
+        position: static;
+        transform: none;
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        display: none;
+        box-shadow: none;
+        margin-bottom: 0.35rem;
+      }
+
+      .nav-item.open .dropdown-menu {
+        display: block;
+      }
+
+      .mobile-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .glass-container {
+        padding: 2rem 1.25rem 2.5rem;
+        border-radius: 26px;
+      }
+
+      .products-grid,
+      .approaches-grid,
+      .pillars-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .flip-card.pillar-circle {
+        width: 170px;
+        height: 170px;
+      }
+
+      .footer-inner {
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      .marquee-track,
+      .hero-banner::before,
+      .hero-aurora,
+      .hero-bar,
+      .hero-trend-pulse,
+      .hero-trend-pulse-rev,
+      .hero-node-pulse,
+      .hero-flare,
+      .hero-overlay-band::after,
+      .hero-logo-block,
+      .hero-logo-img,
+      .hero-title,
+      .hero-title span,
+      .section-pill::after,
+      .show-more-btn,
+      .finance-stage::after,
+      .finance-orb,
+      .finance-grid-drift,
+      .finance-metric,
+      .finance-ring-spin,
+      .finance-ring-spin-rev,
+      .finance-trend-pulse,
+      .finance-trend-pulse-slow,
+      .finance-spark {
+        animation: none;
+      }
+
+      .flip-card-inner,
+      .reveal-on-scroll {
+        transition: none;
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- =======================================================================
+       A. BARRA DE NAVEGACIÓN SUPERIOR
+       ======================================================================= -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="header-brand" aria-label="Inicio System Core EIRL">
+        <img src="../logo_Sin_Letras.png" alt="Logo System Core EIRL" />
+      </a>
+
+      <button type="button" class="mobile-toggle" id="mobileMenuBtn" aria-label="Abrir menú de navegación"
+        aria-expanded="false">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+        </svg>
+      </button>
+
+      <nav class="main-nav" id="mainNav" aria-label="Navegación principal">
+        <div class="nav-item">
+          <button type="button" class="nav-trigger" aria-expanded="false">
+            Nosotros
+            <svg class="nav-chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd"
+                d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+                clip-rule="evenodd" />
+            </svg>
+          </button>
+          <div class="dropdown-menu">
+            <a href="index.html">Inicio</a>
+            <a href="index.html#productos-servicios">Productos y Servicios</a>
+            <a href="index.html#contactanos">Contáctanos</a>
+          </div>
+        </div>
+
+        <div class="nav-item">
+          <button type="button" class="nav-trigger" aria-expanded="false">
+            Productos
+            <svg class="nav-chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd"
+                d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+                clip-rule="evenodd" />
+            </svg>
+          </button>
+          <div class="dropdown-menu">
+            <a href="Soluciones_Tecnologicas.html">Soluciones Tecnológicas</a>
+            <a href="proyectos-civiles.html">Proyectos Civiles y Arquitectónicos</a>
+            <a href="gestion-empresarial.html">Gestión Empresarial</a>
+          </div>
+        </div>
+
+        <div class="nav-item">
+          <button type="button" class="nav-trigger" aria-expanded="false">
+            Servicios
+            <svg class="nav-chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd"
+                d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+                clip-rule="evenodd" />
+            </svg>
+          </button>
+          <div class="dropdown-menu">
+            <a href="#proyectos">Soluciones para su proyecto</a>
+            <a href="#ofrecemos">Asesoría y Limpieza Corporativa</a>
+            <a href="#contamos">Mantenimiento de Instalaciones</a>
+          </div>
+        </div>
+
+        <div class="nav-item">
+          <button type="button" class="nav-trigger" aria-expanded="false">
+            Marcas
+            <svg class="nav-chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd"
+                d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+                clip-rule="evenodd" />
+            </svg>
+          </button>
+          <div class="dropdown-menu">
+            <a href="#marcas">Ecosistema tecnológico</a>
+            <a href="#marcas">Aliados y plataformas</a>
+          </div>
+        </div>
+      </nav>
+
+      <div class="social-links" aria-label="Redes sociales">
+        <a href="https://www.facebook.com/profile.php?id=61597112762528" class="social-link" aria-label="Facebook">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path
+              d="M12 2C6.477 2 2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.879V14.89h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.989C18.343 21.129 22 16.99 22 12c0-5.523-4.477-10-10-10z" />
+          </svg>
+        </a>
+        <a href="https://www.instagram.com/sc_eirl/" class="social-link" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="5" />
+            <circle cx="12" cy="12" r="4" />
+            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+          </svg>
+        </a>
+        <a href="https://x.com/CoreEirl" class="social-link" aria-label="X (Twitter)">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path
+              d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+          </svg>
+        </a>
+        <a href="https://www.tiktok.com/@sc_eirl?is_from_webapp=1&sender_device=pc" class="social-link"
+          aria-label="Tiktok">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+            <path
+              d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- =====================================================================
+         B. SECCIÓN HERO / BANNER FINANCIERO VERDE
+         ===================================================================== -->
+    <section id="inicio" class="hero-banner">
+      <div class="hero-aurora" aria-hidden="true"></div>
+      <canvas class="hero-canvas" id="heroCanvas" aria-hidden="true"></canvas>
+      <svg class="hero-chart-svg" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="heroBarGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#4ade80" stop-opacity="0.88" />
+            <stop offset="100%" stop-color="#059669" stop-opacity="0.15" />
+          </linearGradient>
+          <filter id="heroGreenGlow">
+            <feGaussianBlur stdDeviation="4" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        <!-- Barras de histograma financiero animadas -->
+        <g fill="url(#heroBarGrad)">
+          <rect class="hero-bar" x="50" y="250" width="38" height="150" rx="3" />
+          <rect class="hero-bar hero-bar-alt" x="115" y="190" width="38" height="210" rx="3" />
+          <rect class="hero-bar hero-bar-delay" x="180" y="265" width="38" height="135" rx="3" />
+          <rect class="hero-bar hero-bar-alt" x="260" y="150" width="40" height="250" rx="3" />
+          <rect class="hero-bar" x="330" y="210" width="40" height="190" rx="3" />
+          <rect class="hero-bar hero-bar-delay" x="540" y="220" width="42" height="180" rx="3" />
+          <rect class="hero-bar" x="610" y="140" width="42" height="260" rx="3" />
+          <rect class="hero-bar hero-bar-alt" x="680" y="185" width="42" height="215" rx="3" />
+          <rect class="hero-bar hero-bar-delay" x="850" y="170" width="44" height="230" rx="3" />
+          <rect class="hero-bar hero-bar-alt" x="920" y="105" width="44" height="295" rx="3" />
+          <rect class="hero-bar" x="990" y="160" width="44" height="240" rx="3" />
+          <rect class="hero-bar hero-bar-delay" x="1080" y="120" width="44" height="280" rx="3" />
+        </g>
+
+        <!-- Líneas de tendencia bursátil con doble pulso luminoso y nodos -->
+        <path d="M0 335 L150 250 L310 285 L510 165 L730 205 L950 95 L1200 45" stroke="#22c55e" stroke-width="2.5"
+          fill="none" opacity="0.45" />
+        <path class="hero-trend-pulse" d="M0 335 L150 250 L310 285 L510 165 L730 205 L950 95 L1200 45" stroke="#86efac"
+          stroke-width="4.5" fill="none" stroke-linecap="round" filter="url(#heroGreenGlow)" />
+        <path d="M0 375 L210 315 L430 340 L670 230 L910 255 L1200 135" stroke="#10b981" stroke-width="2" fill="none"
+          opacity="0.32" />
+        <path class="hero-trend-pulse-rev" d="M0 375 L210 315 L430 340 L670 230 L910 255 L1200 135" stroke="#4ade80"
+          stroke-width="3.2" fill="none" stroke-linecap="round" filter="url(#heroGreenGlow)" />
+
+        <g fill="#bbf7d0" filter="url(#heroGreenGlow)">
+          <circle class="hero-node-pulse" cx="150" cy="250" r="4.5" />
+          <circle class="hero-node-pulse hero-node-pulse-delay" cx="510" cy="165" r="5" />
+          <circle class="hero-node-pulse" cx="950" cy="95" r="5" />
+          <circle class="hero-node-pulse hero-node-pulse-delay" cx="670" cy="230" r="4" />
+        </g>
+
+        <!-- Destello estelar verde en la parte superior derecha -->
+        <g class="hero-flare" transform="translate(885, 92)" filter="url(#heroGreenGlow)">
+          <circle cx="0" cy="0" r="10" fill="#bbf7d0" opacity="0.9" />
+          <path d="M0 -34 L4 -4 L34 0 L4 4 L0 34 L-4 4 L-34 0 L-4 -4 Z" fill="#86efac" opacity="0.85" />
+        </g>
+      </svg>
+
+      <div class="hero-overlay-band">
+        <div class="hero-content">
+          <!-- Logo completo de SYSTEM CORE EIRL -->
+          <div class="hero-logo-block">
+            <img class="hero-logo-img" src="../../frontend/frontend_syco/public/assets/logos/Logo_GesEmp.png"
+              alt="Logo completo System Core EIRL" />
+          </div>
+
+          <h1 class="hero-title">
+            Gestión
+            <span>empresarial</span>
+          </h1>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         C. BANDA BLANCA DE MARCAS EN MOVIMIENTO CONTINUO (MARQUEE)
+         ===================================================================== -->
+    <section id="marcas" class="brands-section" aria-label="Marcas y plataformas tecnológicas">
+      <div class="marquee-viewport">
+        <div class="marquee-track">
+          <div class="marquee-group">
+            <div class="brand-logo-item" title="Canva">
+              <svg width="112" height="36" viewBox="0 0 112 36" fill="none" aria-label="Canva">
+                <text x="6" y="26" fill="#0f172a" font-family="Georgia, 'Times New Roman', serif" font-style="italic"
+                  font-weight="700" font-size="25" letter-spacing="-0.5">Canva</text>
+              </svg>
+            </div>
+            <div class="brand-logo-item" title="Amazon">
+              <svg width="122" height="40" viewBox="0 0 122 40" fill="none" aria-label="amazon">
+                <text x="8" y="23" fill="#111827" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-weight="800"
+                  font-size="22" letter-spacing="-0.6">amazon</text>
+                <path d="M20 29 C42 38, 76 37, 98 27" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" />
+                <path d="M91 25 L100 26.5 L95 34" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+            </div>
+            <div class="brand-logo-item" title="OpenAI">
+              <svg width="134" height="38" viewBox="0 0 134 38" fill="none" aria-label="OpenAI">
+                <g transform="translate(8, 7)" stroke="#0f172a" stroke-width="1.8">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 3 V21 M4.2 7.5 L19.8 16.5 M19.8 7.5 L4.2 16.5" />
+                </g>
+                <text x="36" y="25" fill="#0f172a" font-family="'Plus Jakarta Sans', Arial, sans-serif"
+                  font-weight="700" font-size="20">OpenAI</text>
+              </svg>
+            </div>
+            <div class="brand-logo-item" title="Linktree">
+              <svg width="138" height="38" viewBox="0 0 138 38" fill="none" aria-label="Linktree">
+                <text x="6" y="25" fill="#0f172a" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-weight="800"
+                  font-size="20" letter-spacing="-0.4">Linktree</text>
+                <g transform="translate(106, 8)" stroke="#22c55e" stroke-width="3" stroke-linecap="round">
+                  <path d="M10 2 V18" />
+                  <path d="M3 7 L17 17" />
+                  <path d="M17 7 L3 17" />
+                  <path d="M2 12 H18" />
+                </g>
+              </svg>
+            </div>
+            <div class="brand-logo-item" title="Oracle">
+              <svg width="138" height="36" viewBox="0 0 138 36" fill="none" aria-label="ORACLE">
+                <text x="6" y="25" fill="#e11d1d" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-weight="800"
+                  font-size="20" letter-spacing="2.2">ORACLE</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="marquee-group" aria-hidden="true">
+            <div class="brand-logo-item">
+              <svg width="112" height="36" viewBox="0 0 112 36" fill="none">
+                <text x="6" y="26" fill="#0f172a" font-family="Georgia, 'Times New Roman', serif" font-style="italic"
+                  font-weight="700" font-size="25" letter-spacing="-0.5">Canva</text>
+              </svg>
+            </div>
+            <div class="brand-logo-item">
+              <svg width="122" height="40" viewBox="0 0 122 40" fill="none">
+                <text x="8" y="23" fill="#111827" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-weight="800"
+                  font-size="22" letter-spacing="-0.6">amazon</text>
+                <path d="M20 29 C42 38, 76 37, 98 27" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" />
+                <path d="M91 25 L100 26.5 L95 34" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+            </div>
+            <div class="brand-logo-item">
+              <svg width="134" height="38" viewBox="0 0 134 38" fill="none">
+                <g transform="translate(8, 7)" stroke="#0f172a" stroke-width="1.8">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 3 V21 M4.2 7.5 L19.8 16.5 M19.8 7.5 L4.2 16.5" />
+                </g>
+                <text x="36" y="25" fill="#0f172a" font-family="'Plus Jakarta Sans', Arial, sans-serif"
+                  font-weight="700" font-size="20">OpenAI</text>
+              </svg>
+            </div>
+            <div class="brand-logo-item">
+              <svg width="138" height="38" viewBox="0 0 138 38" fill="none">
+                <text x="6" y="25" fill="#0f172a" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-weight="800"
+                  font-size="20" letter-spacing="-0.4">Linktree</text>
+                <g transform="translate(106, 8)" stroke="#22c55e" stroke-width="3" stroke-linecap="round">
+                  <path d="M10 2 V18" />
+                  <path d="M3 7 L17 17" />
+                  <path d="M17 7 L3 17" />
+                  <path d="M2 12 H18" />
+                </g>
+              </svg>
+            </div>
+            <div class="brand-logo-item">
+              <svg width="138" height="36" viewBox="0 0 138 36" fill="none">
+                <text x="6" y="25" fill="#e11d1d" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-weight="800"
+                  font-size="20" letter-spacing="2.2">ORACLE</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         D. CONTENEDOR PRINCIPAL CON FONDO FINANCIERO / ESTADÍSTICO
+         ===================================================================== -->
+    <section class="finance-stage" id="financeStage">
+      <div class="finance-orb finance-orb-1" aria-hidden="true"></div>
+      <div class="finance-orb finance-orb-2" aria-hidden="true"></div>
+      <div class="finance-orb finance-orb-3" aria-hidden="true"></div>
+      <canvas class="finance-canvas" id="financeCanvas" aria-hidden="true"></canvas>
+
+      <svg class="finance-bg-svg" id="financeBgSvg" viewBox="0 0 1200 1600" preserveAspectRatio="xMidYMid slice"
+        aria-hidden="true">
+        <defs>
+          <linearGradient id="finBarGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#4ade80" stop-opacity="0.7" />
+            <stop offset="100%" stop-color="#059669" stop-opacity="0.08" />
+          </linearGradient>
+          <filter id="greenGlow">
+            <feGaussianBlur stdDeviation="4" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        <!-- Cuadrícula inclinada de tablero financiero -->
+        <g class="finance-grid-drift" transform="rotate(-14 600 800)" stroke="#22c55e" stroke-width="1" opacity="0.16">
+          <path
+            d="M-200 200 H1400 M-200 400 H1400 M-200 600 H1400 M-200 800 H1400 M-200 1000 H1400 M-200 1200 H1400 M-200 1400 H1400" />
+          <path d="M100 -200 V1800 M300 -200 V1800 M500 -200 V1800 M700 -200 V1800 M900 -200 V1800 M1100 -200 V1800" />
+        </g>
+
+        <!-- Barras estadísticas en perspectiva inclinada -->
+        <g transform="rotate(-14 600 800)" fill="url(#finBarGrad)">
+          <rect class="hero-bar" x="70" y="180" width="40" height="280" rx="4" />
+          <rect class="hero-bar hero-bar-alt" x="130" y="110" width="40" height="350" rx="4" />
+          <rect class="hero-bar hero-bar-delay" x="190" y="210" width="40" height="250" rx="4" />
+          <rect class="hero-bar hero-bar-alt" x="960" y="240" width="44" height="320" rx="4" />
+          <rect class="hero-bar" x="1025" y="150" width="44" height="410" rx="4" />
+          <rect class="hero-bar hero-bar-delay" x="1090" y="210" width="44" height="350" rx="4" />
+          <rect class="hero-bar" x="120" y="960" width="42" height="360" rx="4" />
+          <rect class="hero-bar hero-bar-alt" x="185" y="880" width="42" height="440" rx="4" />
+          <rect class="hero-bar hero-bar-delay" x="910" y="990" width="46" height="360" rx="4" />
+          <rect class="hero-bar hero-bar-alt" x="978" y="890" width="46" height="460" rx="4" />
+          <rect class="hero-bar" x="1046" y="950" width="46" height="400" rx="4" />
+        </g>
+
+        <!-- Porcentajes, decimales y texto financiero con pulso luminoso -->
+        <g fill="#bbf7d0" font-family="monospace" font-weight="800">
+          <text class="finance-metric" x="530" y="220" font-size="44" transform="rotate(-14 530 220)">80%</text>
+          <text class="finance-metric finance-metric-alt" x="640" y="195" font-size="38"
+            transform="rotate(-14 640 195)">76%</text>
+          <text class="finance-metric" x="560" y="340" font-size="42" transform="rotate(-14 560 340)">74%</text>
+          <text class="finance-metric finance-metric-alt" x="480" y="610" font-size="40"
+            transform="rotate(-14 480 610)">50%</text>
+          <text class="finance-metric" x="595" y="545" font-size="36" transform="rotate(-14 595 545)">39%</text>
+          <text class="finance-metric finance-metric-alt" x="420" y="760" font-size="34"
+            transform="rotate(-14 420 760)">35%</text>
+          <text class="finance-metric" x="360" y="885" font-size="34" transform="rotate(-14 360 885)">43%</text>
+          <text class="finance-metric finance-metric-alt" x="310" y="995" font-size="34"
+            transform="rotate(-14 310 995)">59%</text>
+          <text class="finance-metric" x="275" y="1115" font-size="36" transform="rotate(-14 275 1115)">70%</text>
+          <text class="finance-metric finance-metric-alt" x="680" y="690" font-size="24"
+            transform="rotate(-14 680 690)">17.04</text>
+          <text class="finance-metric" x="380" y="1180" font-size="24" transform="rotate(-14 380 1180)">12.43</text>
+          <text class="finance-metric finance-metric-alt" x="760" y="1080" font-size="24"
+            transform="rotate(-14 760 1080)">16.17</text>
+          <text class="finance-metric" x="62" y="1390" font-size="26" letter-spacing="4"
+            transform="rotate(-90 62 1390)">MARKET TRENDS</text>
+        </g>
+
+        <!-- Anillos estadísticos rotatorios (izquierda y derecha) -->
+        <g stroke="#4ade80" fill="none" opacity="0.46" filter="url(#greenGlow)">
+          <circle class="finance-ring-spin" cx="155" cy="910" r="102" stroke-width="5" stroke-dasharray="190 70" />
+          <circle class="finance-ring-spin-rev" cx="155" cy="910" r="72" stroke-width="4" stroke-dasharray="130 50" />
+          <circle class="finance-ring-spin" cx="155" cy="910" r="44" stroke-width="3" stroke-dasharray="70 30" />
+
+          <circle class="finance-ring-spin-rev" cx="1055" cy="540" r="88" stroke-width="4" stroke-dasharray="160 60" />
+          <circle class="finance-ring-spin" cx="1055" cy="540" r="56" stroke-width="3" stroke-dasharray="95 40" />
+        </g>
+
+        <!-- Líneas de tendencia animadas + haz diagonal brillante -->
+        <g fill="none" filter="url(#greenGlow)">
+          <path d="M0 540 L220 430 L420 480 L710 310 L950 380 L1200 220" stroke="#22c55e" stroke-width="2.5"
+            opacity="0.35" />
+          <path class="finance-trend-pulse" d="M0 540 L220 430 L420 480 L710 310 L950 380 L1200 220" stroke="#86efac"
+            stroke-width="4" stroke-linecap="round" />
+
+          <path d="M0 1240 L280 1110 L540 1170 L820 980 L1200 1090" stroke="#10b981" stroke-width="2.5"
+            opacity="0.35" />
+          <path class="finance-trend-pulse-slow" d="M0 1240 L280 1110 L540 1170 L820 980 L1200 1090" stroke="#4ade80"
+            stroke-width="4" stroke-linecap="round" />
+
+          <!-- Haz láser verde diagonal en la zona inferior derecha como en el mockup -->
+          <path d="M830 1210 L1140 1600" stroke="#bbf7d0" stroke-width="6" opacity="0.65" />
+          <path class="finance-trend-pulse" d="M830 1210 L1140 1600" stroke="#ffffff" stroke-width="4"
+            stroke-linecap="round" />
+        </g>
+
+        <!-- Partículas doradas/verdes flotantes -->
+        <g fill="#bef264" filter="url(#greenGlow)">
+          <circle class="finance-spark" cx="110" cy="310" r="3" />
+          <circle class="finance-spark finance-spark-delay" cx="260" cy="490" r="2.5" />
+          <circle class="finance-spark" cx="420" cy="180" r="3.5" />
+          <circle class="finance-spark finance-spark-delay" cx="760" cy="420" r="3" />
+          <circle class="finance-spark" cx="980" cy="640" r="3" />
+          <circle class="finance-spark finance-spark-delay" cx="190" cy="1120" r="3.5" />
+          <circle class="finance-spark" cx="620" cy="1360" r="3" />
+          <circle class="finance-spark finance-spark-delay" cx="910" cy="1410" r="3.5" />
+        </g>
+      </svg>
+
+      <div class="glass-container">
+        <!-- BLOQUE 1: SOLUCIONES PARA SU PROYECTO -->
+        <section id="proyectos" class="section-block" aria-labelledby="title-proyectos">
+          <h2 id="title-proyectos" class="section-pill">Soluciones para su proyecto</h2>
+
+          <div class="products-grid">
+            <article class="flip-card product-card" tabindex="0" role="button" aria-pressed="false">
+              <div class="flip-card-inner">
+                <div class="flip-face">
+                  <h3 class="card-title">Nombre del Producto</h3>
+                  <div class="product-thumb-wrap">
+                    <img
+                      src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=700&q=80"
+                      alt="Consultoría y gestión estratégica" loading="lazy" data-fallback="strategy" />
+                  </div>
+                  <span class="flip-hint">Haz clic para ver detalle ↻</span>
+                </div>
+                <div class="flip-face flip-face-back">
+                  <h3 class="card-title">Consultoría Estratégica</h3>
+                  <p class="product-back-text">
+                    Diagnóstico organizacional, optimización de procesos y control de indicadores
+                    para impulsar el crecimiento sostenible de su empresa.
+                  </p>
+                  <span class="flip-hint">Clic para volver ↺</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="flip-card product-card" tabindex="0" role="button" aria-pressed="false">
+              <div class="flip-card-inner">
+                <div class="flip-face">
+                  <h3 class="card-title">Nombre del Producto</h3>
+                  <div class="product-thumb-wrap">
+                    <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=700&q=80"
+                      alt="Equipo de gestión y soporte corporativo" loading="lazy" data-fallback="team" />
+                  </div>
+                  <span class="flip-hint">Haz clic para ver detalle ↻</span>
+                </div>
+                <div class="flip-face flip-face-back">
+                  <h3 class="card-title">Soporte Operativo Integral</h3>
+                  <p class="product-back-text">
+                    SYSTEM CORE ofrece una amplia gama de servicios que cubrirá todas las
+                    necesidades operativas de su negocio, brindando acompañamiento especializado
+                    para afrontar con garantía los cambios del mercado.
+                  </p>
+                  <span class="flip-hint">Clic para volver ↺</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="flip-card product-card" tabindex="0" role="button" aria-pressed="false">
+              <div class="flip-card-inner">
+                <div class="flip-face">
+                  <h3 class="card-title">Nombre del Producto</h3>
+                  <div class="product-thumb-wrap">
+                    <img
+                      src="https://images.unsplash.com/photo-1581578731548-c6464c695295?auto=format&fit=crop&w=700&q=80"
+                      alt="Limpieza y desinfección corporativa" loading="lazy" data-fallback="cleaning" />
+                  </div>
+                  <span class="flip-hint">Haz clic para ver detalle ↻</span>
+                </div>
+                <div class="flip-face flip-face-back">
+                  <h3 class="card-title">Higiene y Facility Management</h3>
+                  <p class="product-back-text">
+                    Planes periódicos de limpieza profesional para oficinas, plantas, comercios e
+                    instituciones con personal capacitado e insumos certificados.
+                  </p>
+                  <span class="flip-hint">Clic para volver ↺</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="flip-card product-card" tabindex="0" role="button" aria-pressed="false">
+              <div class="flip-card-inner">
+                <div class="flip-face">
+                  <h3 class="card-title">Nombre del Producto</h3>
+                  <div class="product-thumb-wrap">
+                    <img
+                      src="https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=700&q=80"
+                      alt="Mantenimiento preventivo de instalaciones" loading="lazy" data-fallback="maintenance" />
+                  </div>
+                  <span class="flip-hint">Haz clic para ver detalle ↻</span>
+                </div>
+                <div class="flip-face flip-face-back">
+                  <h3 class="card-title">Mantenimiento Preventivo</h3>
+                  <p class="product-back-text">
+                    Conservación eléctrica, sanitaria y estructural de sus instalaciones para evitar
+                    paradas inesperadas y prolongar la vida útil de su infraestructura.
+                  </p>
+                  <span class="flip-hint">Clic para volver ↺</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Tarjetas adicionales ocultas hasta pulsar Mostrar mas -->
+            <article class="flip-card product-card is-hidden-card" tabindex="0" role="button" aria-pressed="false">
+              <div class="flip-card-inner">
+                <div class="flip-face">
+                  <h3 class="card-title">Equipos e Insumos</h3>
+                  <div class="product-thumb-wrap">
+                    <img
+                      src="https://images.unsplash.com/photo-1563453392212-326f5e854473?auto=format&fit=crop&w=700&q=80"
+                      alt="Suministros e insumos corporativos" loading="lazy" data-fallback="cleaning" />
+                  </div>
+                  <span class="flip-hint">Haz clic para ver detalle ↻</span>
+                </div>
+                <div class="flip-face flip-face-back">
+                  <h3 class="card-title">Provisión Continua</h3>
+                  <p class="product-back-text">
+                    Abastecimiento programado de maquinaria de limpieza, químicos biodegradables y
+                    consumibles institucionales.
+                  </p>
+                  <span class="flip-hint">Clic para volver ↺</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="flip-card product-card is-hidden-card" tabindex="0" role="button" aria-pressed="false">
+              <div class="flip-card-inner">
+                <div class="flip-face">
+                  <h3 class="card-title">Auditoría de Procesos</h3>
+                  <div class="product-thumb-wrap">
+                    <img
+                      src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=700&q=80"
+                      alt="Análisis financiero y de procesos" loading="lazy" data-fallback="strategy" />
+                  </div>
+                  <span class="flip-hint">Haz clic para ver detalle ↻</span>
+                </div>
+                <div class="flip-face flip-face-back">
+                  <h3 class="card-title">Control y Eficiencia</h3>
+                  <p class="product-back-text">
+                    Tableros de control financiero, reducción de costos operativos y estandarización
+                    administrativa.
+                  </p>
+                  <span class="flip-hint">Clic para volver ↺</span>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <button type="button" class="show-more-btn" id="showMoreBtn" aria-expanded="false">
+            Mostrar mas
+          </button>
+        </section>
+
+        <!-- BLOQUE 2: OFRECEMOS (3 CÍRCULOS VERDES CON ÍCONOS BLANCOS) -->
+        <section id="ofrecemos" class="section-block" aria-labelledby="title-ofrecemos">
+          <h2 id="title-ofrecemos" class="section-pill">Ofrecemos</h2>
+
+          <div class="pillars-grid">
+            <!-- Asesoría (Ejecutivo con headset, traje y corbata) -->
+            <div class="pillar-item">
+              <div class="flip-card pillar-circle" tabindex="0" role="button" aria-pressed="false">
+                <div class="flip-card-inner">
+                  <div class="flip-face">
+                    <svg class="pillar-icon" viewBox="0 0 100 100" fill="none" stroke="currentColor"
+                      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <!-- Cabeza y cabello -->
+                      <path d="M37 35 C37 25, 63 25, 63 35" stroke-width="2.4" />
+                      <path d="M39 33 C43 29, 55 28, 61 33" stroke-width="2" />
+                      <path d="M38 35 V42 C38 49, 43 54, 50 54 C57 54, 62 49, 62 42 V35" stroke-width="2.6" />
+                      <!-- Diadema y auriculares -->
+                      <path d="M33 37 C33 20, 67 20, 67 37" stroke-width="2.8" />
+                      <rect x="31" y="34" width="5.5" height="11" rx="2.8" fill="currentColor" stroke="none" />
+                      <rect x="63.5" y="34" width="5.5" height="11" rx="2.8" fill="currentColor" stroke="none" />
+                      <!-- Micrófono -->
+                      <path d="M66 44 C66 49, 59 50.5, 53.5 50.5" stroke-width="2.2" />
+                      <circle cx="52.5" cy="50.5" r="1.8" fill="currentColor" stroke="none" />
+                      <!-- Cuello, solapas y corbata -->
+                      <path d="M45 53.5 V58 L50 62 L55 58 V53.5" stroke-width="2.3" />
+                      <path d="M40 58 L50 76 L60 58" stroke-width="2.4" />
+                      <path d="M48 61 H52 L53 71 L50 75 L47 71 Z" stroke-width="2" />
+                      <!-- Hombros y saco -->
+                      <path d="M25 84 V71 C25 63, 33 59, 40 58 L46 78 H54 L60 58 C67 59, 75 63, 75 71 V84"
+                        stroke-width="2.8" />
+                      <path d="M33 67 V84 M67 67 V84" stroke-width="2.2" />
+                    </svg>
+                  </div>
+                  <div class="flip-face flip-face-back">
+                    <p class="pillar-back-desc">
+                      Acompañamiento especializado en gestión administrativa, financiera y
+                      operativa.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <span class="pillar-label">Asesoria</span>
+            </div>
+
+            <!-- Limpieza Corporativa (Escoba con cerdas y balde con asa) -->
+            <div class="pillar-item">
+              <div class="flip-card pillar-circle" tabindex="0" role="button" aria-pressed="false">
+                <div class="flip-card-inner">
+                  <div class="flip-face">
+                    <svg class="pillar-icon" viewBox="0 0 100 100" fill="none" stroke="currentColor"
+                      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <!-- Mango de escoba -->
+                      <rect x="28.5" y="13" width="5" height="36" rx="2.5" stroke-width="3.2" />
+                      <!-- Base de escoba -->
+                      <rect x="19" y="49" width="24" height="7" rx="3" stroke-width="3.2" />
+                      <!-- Cerdas -->
+                      <path d="M19 56 L16 82 H46 L43 56" stroke-width="3.4" />
+                      <path d="M24 72 V82 M31 70 V82 M38 72 V82" stroke-width="2.8" />
+                      <!-- Balde -->
+                      <path d="M51 44 H85 L81 51 H55 Z" stroke-width="3.2" />
+                      <path d="M55 51 L59 82 H77 L81 51" stroke-width="3.4" />
+                      <!-- Asa del balde -->
+                      <path d="M53 45 C52 34, 84 34, 83 45" stroke-width="2.8" />
+                    </svg>
+                  </div>
+                  <div class="flip-face flip-face-back">
+                    <p class="pillar-back-desc">
+                      Protocolos de higiene empresarial para mantener espacios impecables y seguros.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <span class="pillar-label">Limpieza<br />Corporativa</span>
+            </div>
+
+            <!-- Equipos e insumos (Carro con botella spray, contenedor, escoba y trapeador) -->
+            <div class="pillar-item">
+              <div class="flip-card pillar-circle" tabindex="0" role="button" aria-pressed="false">
+                <div class="flip-card-inner">
+                  <div class="flip-face">
+                    <svg class="pillar-icon" viewBox="0 0 100 100" fill="none" stroke="currentColor"
+                      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <!-- Chasis y manija del carrito -->
+                      <path d="M13 33 H22 L28 69 H78" stroke-width="3.4" />
+                      <path d="M25 51 H75 L78 69" stroke-width="3.2" />
+                      <path d="M27 60 H76" stroke-width="2.6" />
+                      <!-- Contenedor/balde superior -->
+                      <path d="M30 35 H56 L53 51 H33 Z" stroke-width="3.2" />
+                      <!-- Atomizador / Spray -->
+                      <path d="M35 35 V28 L38 24 H44 L47 28 V35" stroke-width="2.8" />
+                      <path d="M38 24 V20 H46 M34 20 H38 M44 22 L48 25" stroke-width="2.6" />
+                      <!-- Escoba y trapeador inclinados a la derecha -->
+                      <path d="M62 21 L57 51" stroke-width="3.2" />
+                      <path d="M58 21 L66 22" stroke-width="3" />
+                      <path d="M77 24 L65 51" stroke-width="3.2" />
+                      <path d="M73 22 L81 26" stroke-width="3.4" />
+                      <!-- Destellos -->
+                      <path d="M84 37 V43 M81 40 H87" stroke-width="2.4" />
+                      <circle cx="84" cy="48" r="1.6" fill="currentColor" stroke="none" />
+                      <!-- Ruedas -->
+                      <circle cx="33" cy="77" r="7" stroke-width="3.4" />
+                      <circle cx="33" cy="77" r="2.2" fill="currentColor" stroke="none" />
+                      <circle cx="71" cy="77" r="7" stroke-width="3.4" />
+                      <circle cx="71" cy="77" r="2.2" fill="currentColor" stroke="none" />
+                    </svg>
+                  </div>
+                  <div class="flip-face flip-face-back">
+                    <p class="pillar-back-desc">
+                      Provisión de equipamiento industrial e insumos de limpieza de grado
+                      corporativo.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <span class="pillar-label">Equipos e<br />insumos</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- BLOQUE 3: CONTAMOS -->
+        <section id="contamos" class="section-block" aria-labelledby="title-contamos">
+          <h2 id="title-contamos" class="section-pill">Contamos</h2>
+
+          <div class="approaches-grid">
+            <!-- Actividades de limpieza (Operaria con canasta, atomizador y botellas) -->
+            <article class="flip-card approach-card" tabindex="0" role="button" aria-pressed="false">
+              <div class="flip-card-inner">
+                <div class="flip-face">
+                  <h3 class="card-title">Actividades de<br />limpieza</h3>
+                  <div class="approach-icon-wrap">
+                    <svg viewBox="0 0 140 115" fill="none" stroke="currentColor" stroke-linecap="round"
+                      stroke-linejoin="round" aria-hidden="true">
+                      <!-- Cabello y rostro -->
+                      <path
+                        d="M68 46 C64 46, 62 39, 64 31 C65 18, 76 12, 87 12 C99 12, 108 20, 108 33 C108 41, 105 46, 101 46"
+                        stroke-width="3.4" />
+                      <path d="M72 28 C78 26, 86 22, 88 18 C90 23, 96 27, 101 28" stroke-width="2.8" />
+                      <path d="M73 29 V36 C73 44, 79 49, 86.5 49 C94 49, 100 44, 100 36 V29" stroke-width="3.4" />
+                      <!-- Ojos y sonrisa -->
+                      <circle cx="81.5" cy="35" r="1.8" fill="currentColor" stroke="none" />
+                      <circle cx="91.5" cy="35" r="1.8" fill="currentColor" stroke="none" />
+                      <path d="M83.5 41.5 C85 43.5, 88 43.5, 89.5 41.5" stroke-width="2.6" />
+                      <!-- Hombros y uniforme -->
+                      <path d="M62 67 C63 58, 71 54, 79 54 H94 C103 54, 110 60, 110 70 V99 H94" stroke-width="3.4" />
+                      <path d="M79 54 L86.5 62 L94 54" stroke-width="2.8" />
+                      <path d="M101 73 V99" stroke-width="2.8" />
+                      <!-- Canasta de limpieza -->
+                      <rect x="33" y="70" width="54" height="7" rx="3" stroke-width="3.4" />
+                      <path d="M36 77 L39 99 H81 L84 77" stroke-width="3.4" />
+                      <path d="M51 87 H69" stroke-width="3" />
+                      <!-- Spray y botellas dentro de la canasta -->
+                      <path d="M38 70 V59 L42 54 H48 L52 59 V70" stroke-width="3" />
+                      <path d="M43 54 V49 H52 M38 49 H43 M49 51 L54 55" stroke-width="2.8" />
+                      <path d="M56 70 V57 H66 V70" stroke-width="3" />
+                      <path d="M59 57 V53 H63 V57" stroke-width="2.8" />
+                      <path d="M70 70 V60 H79 V70" stroke-width="3" />
+                      <!-- Destellos -->
+                      <path d="M53 23 V29 M50 26 H56" stroke-width="2.6" />
+                      <path d="M115 51 V57 M112 54 H118" stroke-width="2.6" />
+                    </svg>
+                  </div>
+                  <span class="flip-hint">Haz clic para ver detalle ↻</span>
+                </div>
+                <div class="flip-face flip-face-back">
+                  <h3 class="card-title">Actividades de limpieza</h3>
+                  <p class="product-back-text">
+                    Personal capacitado, uniformado y supervisado para ejecutar rutinas de limpieza
+                    diaria, desinfección profunda y mantenimiento de áreas comunes.
+                  </p>
+                  <span class="flip-hint">Clic para volver ↺</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Mantenimiento de sus instalaciones (Llave inglesa y destornillador cruzados en contorno) -->
+            <article class="flip-card approach-card" tabindex="0" role="button" aria-pressed="false">
+              <div class="flip-card-inner">
+                <div class="flip-face">
+                  <h3 class="card-title">Mantenimiento de<br />sus instalaciones</h3>
+                  <div class="approach-icon-wrap">
+                    <svg viewBox="0 0 140 115" fill="none" stroke="currentColor" stroke-linecap="round"
+                      stroke-linejoin="round" aria-hidden="true">
+                      <!-- Destornillador (arriba-izquierda a abajo-derecha) -->
+                      <path d="M33 22 L41 25 L44 31 L39 36 L33 33 L30 25 Z" stroke-width="3.6" />
+                      <path d="M41.5 33.5 L67 59 M45 30 L70.5 55.5" stroke-width="3.6" />
+                      <path d="M71 53 L103 85 C107 89, 107 95, 103 99 C99 103, 93 103, 89 99 L57 67 Z"
+                        stroke-width="3.8" />
+                      <path d="M71 67 L94 90" stroke-width="3" />
+
+                      <!-- Llave inglesa (arriba-derecha a abajo-izquierda) -->
+                      <path
+                        d="M107 34 C109 42, 104 51, 96 54 C92 55.5, 88 55.5, 84.5 54 L76 62.5 L69.5 56 L78 47.5 C76.5 44, 76.5 40, 78 36 C81 28, 90 23, 98 25 L90 33 L95 40 L102 42 Z"
+                        stroke-width="3.8" />
+                      <path
+                        d="M62 63 L55 70 C51 68.5, 47 68.5, 43 70 C35 73, 30 82, 32 90 L40 82 L47 84 L49 91 L41 99 C49 101, 58 96, 61 88 C62.5 84, 62.5 80, 61 76 L68 69"
+                        stroke-width="3.8" />
+                    </svg>
+                  </div>
+                  <span class="flip-hint">Haz clic para ver detalle ↻</span>
+                </div>
+                <div class="flip-face flip-face-back">
+                  <h3 class="card-title">Mantenimiento de sus instalaciones</h3>
+                  <p class="product-back-text">
+                    Atención técnica preventiva y correctiva en gasfitería, electricidad, pintura,
+                    carpintería y climatización para oficinas y locales comerciales.
+                  </p>
+                  <span class="flip-hint">Clic para volver ↺</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <!-- =======================================================================
+       E. PIE DE PÁGINA (<footer>)
+       ======================================================================= -->
+  <footer id="contacto" class="site-footer">
+    <div class="footer-inner">
+      <a href="index.html" class="footer-brand" aria-label="Inicio System Core EIRL">
+        <img src="../../frontend/frontend_syco/public/assets/logos/logo-pie.png" alt="Logo System Core EIRL" />
+      </a>
+
+      <p class="footer-copy">
+        <span>Copyright &copy; 2026 SystemCore EIRL - CZR all</span>
+        <span>rights reserved</span>
+      </p>
+
+      <div class="footer-socials" aria-label="Redes sociales de SystemCore">
+        <a href="https://www.facebook.com/profile.php?id=61597112762528" aria-label="Facebook">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path
+              d="M12 2C6.477 2 2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.879V14.89h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.989C18.343 21.129 22 16.99 22 12c0-5.523-4.477-10-10-10z" />
+          </svg>
+        </a>
+        <a href="https://www.instagram.com/sc_eirl/" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="5" />
+            <circle cx="12" cy="12" r="4" />
+            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+          </svg>
+        </a>
+        <a href="https://x.com/CoreEirl" aria-label="X (Twitter)">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path
+              d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+          </svg>
+        </a>
+        <a href="https://www.tiktok.com/@sc_eirl?is_from_webapp=1&sender_device=pc" aria-label="Tiktok">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+            <path
+              d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =======================================================================
+       JAVASCRIPT: FLIP 3D, MOSTRAR MÁS, MENÚS, FOCO LUMINOSO Y FALLBACKS
+       ======================================================================= -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* 1. Tarjetas giratorias 3D */
+      document.querySelectorAll(".flip-card").forEach((card) => {
+        const toggleCard = () => {
+          const flipped = card.classList.toggle("is-flipped");
+          card.setAttribute("aria-pressed", String(flipped));
+        };
+        card.addEventListener("click", toggleCard);
+        card.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            toggleCard();
+          }
+        });
+      });
+
+      /* 2. Botón "Mostrar mas" */
+      const showMoreBtn = document.getElementById("showMoreBtn");
+      const extraCards = document.querySelectorAll(".product-card.is-hidden-card");
+      let expanded = false;
+
+      if (showMoreBtn && extraCards.length > 0) {
+        showMoreBtn.addEventListener("click", () => {
+          expanded = !expanded;
+          extraCards.forEach((card) => {
+            if (expanded) {
+              card.classList.remove("is-hidden-card");
+              card.classList.add("is-revealed");
+            } else {
+              card.classList.remove("is-revealed", "is-flipped");
+              card.classList.add("is-hidden-card");
+              card.setAttribute("aria-pressed", "false");
+            }
+          });
+          showMoreBtn.textContent = expanded ? "Mostrar menos" : "Mostrar mas";
+          showMoreBtn.setAttribute("aria-expanded", String(expanded));
+        });
+      }
+
+      /* 3. Menús desplegables y menú móvil */
+      const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+      const mainNav = document.getElementById("mainNav");
+      const navItems = document.querySelectorAll(".nav-item");
+
+      if (mobileMenuBtn && mainNav) {
+        mobileMenuBtn.addEventListener("click", () => {
+          const isOpen = mainNav.classList.toggle("mobile-open");
+          mobileMenuBtn.setAttribute("aria-expanded", String(isOpen));
+        });
+      }
+
+      navItems.forEach((item) => {
+        const trigger = item.querySelector(".nav-trigger");
+        if (!trigger) return;
+        trigger.addEventListener("click", (event) => {
+          event.stopPropagation();
+          const willOpen = !item.classList.contains("open");
+          navItems.forEach((other) => {
+            other.classList.remove("open");
+            const btn = other.querySelector(".nav-trigger");
+            if (btn) btn.setAttribute("aria-expanded", "false");
+          });
+          if (willOpen) {
+            item.classList.add("open");
+            trigger.setAttribute("aria-expanded", "true");
+          }
+        });
+      });
+
+      document.addEventListener("click", () => {
+        navItems.forEach((item) => {
+          item.classList.remove("open");
+          const btn = item.querySelector(".nav-trigger");
+          if (btn) btn.setAttribute("aria-expanded", "false");
+        });
+      });
+
+      /* 4. Respaldo SVG offline para imágenes externas */
+      const fallbackSvgByKey = {
+        strategy: createSvgFallback("#022c22", "#22c55e", "Consultoría Estratégica"),
+        team: createSvgFallback("#064e3b", "#4ade80", "Soporte Corporativo"),
+        cleaning: createSvgFallback("#022c22", "#10b981", "Limpieza Corporativa"),
+        maintenance: createSvgFallback("#052e16", "#22c55e", "Mantenimiento Integral"),
+      };
+
+      function createSvgFallback(bg, accent, label) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="380" viewBox="0 0 640 380">
+          <rect width="640" height="380" fill="${bg}"/>
+          <rect x="40" y="40" width="560" height="300" rx="20" fill="none" stroke="${accent}" stroke-width="4" opacity="0.5"/>
+          <text x="320" y="198" text-anchor="middle" fill="#bbf7d0" font-family="sans-serif" font-size="24" font-weight="700">${label}</text>
+        </svg>`;
+        return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+      }
+
+      document.querySelectorAll("img[data-fallback]").forEach((img) => {
+        img.addEventListener("error", () => {
+          const key = img.getAttribute("data-fallback");
+          if (key && fallbackSvgByKey[key] && img.src !== fallbackSvgByKey[key]) {
+            img.src = fallbackSvgByKey[key];
+          }
+        });
+      });
+
+      /* 5. Foco luminoso interactivo sobre el fondo verde */
+      const financeStage = document.getElementById("financeStage");
+      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (financeStage && !prefersReducedMotion) {
+        let rafPending = false;
+        let targetX = "50%";
+        let targetY = "35%";
+        financeStage.addEventListener("pointermove", (event) => {
+          const rect = financeStage.getBoundingClientRect();
+          targetX = `${(((event.clientX - rect.left) / rect.width) * 100).toFixed(2)}%`;
+          targetY = `${(((event.clientY - rect.top) / rect.height) * 100).toFixed(2)}%`;
+          if (!rafPending) {
+            rafPending = true;
+            window.requestAnimationFrame(() => {
+              financeStage.style.setProperty("--mouse-x", targetX);
+              financeStage.style.setProperty("--mouse-y", targetY);
+              rafPending = false;
+            });
+          }
+        });
+      }
+
+      /* 6. Animación de aparición escalonada al hacer scroll */
+      const revealTargets = document.querySelectorAll(
+        ".section-pill, .product-card:not(.is-hidden-card), .pillar-item, .approach-card"
+      );
+      if (!prefersReducedMotion && "IntersectionObserver" in window) {
+        revealTargets.forEach((el, idx) => {
+          el.classList.add("reveal-on-scroll");
+          el.style.setProperty("--reveal-delay", `${(idx % 4) * 75}ms`);
+        });
+
+        const revealObserver = new IntersectionObserver(
+          (entries, observer) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.14, rootMargin: "0px 0px -30px 0px" }
+        );
+
+        revealTargets.forEach((el) => revealObserver.observe(el));
+      }
+
+      /* 7. Inclinación 3D sutil al mover el cursor sobre tarjetas */
+      if (!prefersReducedMotion) {
+        document.querySelectorAll(".flip-card").forEach((card) => {
+          const inner = card.querySelector(".flip-card-inner");
+          if (!inner) return;
+
+          card.addEventListener("pointermove", (event) => {
+            if (event.pointerType !== "mouse" || card.classList.contains("is-flipped")) {
+              inner.style.transform = "";
+              return;
+            }
+            const rect = card.getBoundingClientRect();
+            const px = (event.clientX - rect.left) / rect.width - 0.5;
+            const py = (event.clientY - rect.top) / rect.height - 0.5;
+            const rx = (-py * 8).toFixed(2);
+            const ry = (px * 8).toFixed(2);
+            inner.style.transform = `translateY(-6px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+          });
+
+          const resetTilt = () => {
+            inner.style.transform = "";
+          };
+          card.addEventListener("pointerleave", resetTilt);
+          card.addEventListener("click", resetTilt);
+        });
+      }
+
+      /* 8. Partículas financieras y nodos conectados en los fondos (Hero + Contenido) */
+      if (!prefersReducedMotion) {
+        const initFieldCanvas = (canvasId, hostEl, options) => {
+          const canvas = document.getElementById(canvasId);
+          if (!canvas || !hostEl) return;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) return;
+
+          let width = 0;
+          let height = 0;
+          const pointer = { x: -9999, y: -9999, active: false };
+          const particles = [];
+
+          const resize = () => {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            width = hostEl.clientWidth;
+            height = hostEl.clientHeight;
+            canvas.width = Math.max(1, Math.floor(width * dpr));
+            canvas.height = Math.max(1, Math.floor(height * dpr));
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          };
+
+          const seedParticles = () => {
+            particles.length = 0;
+            for (let i = 0; i < options.count; i += 1) {
+              particles.push({
+                x: Math.random() * (width || 1200),
+                y: Math.random() * (height || 600),
+                vx: (Math.random() - 0.5) * options.speedX,
+                vy: -Math.random() * options.speedY - 0.15,
+                r: Math.random() * options.maxRadius + 1.1,
+                alpha: Math.random() * 0.55 + 0.25,
+                pulse: Math.random() * Math.PI * 2
+              });
+            }
+          };
+
+          resize();
+          seedParticles();
+          window.addEventListener("resize", resize);
+
+          hostEl.addEventListener("pointermove", (e) => {
+            const rect = hostEl.getBoundingClientRect();
+            pointer.x = e.clientX - rect.left;
+            pointer.y = e.clientY - rect.top;
+            pointer.active = true;
+          });
+          hostEl.addEventListener("pointerleave", () => {
+            pointer.active = false;
+          });
+
+          const draw = () => {
+            if (!document.hidden && width > 0 && height > 0) {
+              ctx.clearRect(0, 0, width, height);
+
+              for (let i = 0; i < particles.length; i += 1) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.pulse += 0.03;
+
+                if (p.y < -12) {
+                  p.y = height + 12;
+                  p.x = Math.random() * width;
+                }
+                if (p.x < -12) p.x = width + 12;
+                if (p.x > width + 12) p.x = -12;
+
+                const glowAlpha = p.alpha * (0.7 + 0.3 * Math.sin(p.pulse));
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(134, 239, 172, ${glowAlpha.toFixed(3)})`;
+                ctx.fill();
+
+                for (let j = i + 1; j < particles.length; j += 1) {
+                  const q = particles[j];
+                  const dx = p.x - q.x;
+                  const dy = p.y - q.y;
+                  const dist = Math.hypot(dx, dy);
+                  if (dist < options.linkDist) {
+                    const lineAlpha = (1 - dist / options.linkDist) * 0.22;
+                    ctx.beginPath();
+                    ctx.moveTo(p.x, p.y);
+                    ctx.lineTo(q.x, q.y);
+                    ctx.strokeStyle = `rgba(74, 222, 128, ${lineAlpha.toFixed(3)})`;
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                  }
+                }
+
+                if (pointer.active) {
+                  const mdx = p.x - pointer.x;
+                  const mdy = p.y - pointer.y;
+                  const mDist = Math.hypot(mdx, mdy);
+                  if (mDist < options.linkDist * 1.35) {
+                    const mAlpha = (1 - mDist / (options.linkDist * 1.35)) * 0.42;
+                    ctx.beginPath();
+                    ctx.moveTo(p.x, p.y);
+                    ctx.lineTo(pointer.x, pointer.y);
+                    ctx.strokeStyle = `rgba(187, 247, 208, ${mAlpha.toFixed(3)})`;
+                    ctx.lineWidth = 1.15;
+                    ctx.stroke();
+                  }
+                }
+              }
+            }
+            window.requestAnimationFrame(draw);
+          };
+
+          window.requestAnimationFrame(draw);
+        };
+
+        initFieldCanvas("heroCanvas", document.getElementById("inicio"), {
+          count: 34,
+          speedX: 0.45,
+          speedY: 0.55,
+          maxRadius: 2.1,
+          linkDist: 125
+        });
+
+        initFieldCanvas("financeCanvas", financeStage, {
+          count: 52,
+          speedX: 0.35,
+          speedY: 0.48,
+          maxRadius: 2.3,
+          linkDist: 145
+        });
+
+        /* Parallax sutil del SVG financiero al hacer scroll */
+        const financeBgSvg = document.getElementById("financeBgSvg");
+        if (financeBgSvg && financeStage) {
+          let scrollRaf = false;
+          window.addEventListener("scroll", () => {
+            if (scrollRaf) return;
+            scrollRaf = true;
+            window.requestAnimationFrame(() => {
+              const rect = financeStage.getBoundingClientRect();
+              const offset = Math.max(-45, Math.min(45, rect.top * -0.04));
+              financeBgSvg.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0)`;
+              scrollRaf = false;
+            });
+          }, { passive: true });
+        }
+      }
+    })();
+  </script>
+</body>
+
+</html>

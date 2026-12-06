@@ -1,0 +1,2771 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SYSTEM CORE EIRL</title>
+
+  <!-- Tipografía moderna desde Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700;1,800&display=swap"
+    rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       1. VARIABLES Y CONFIGURACIÓN BASE (PALETA AZUL CIAN ELÉCTRICO)
+       ========================================================================= */
+    :root {
+      --bg-header: #05080d;
+      --bg-dark: #020617;
+      --bg-circuit-base: #041024;
+      --cyan-primary: #22d3ee;
+      --cyan-mid: #06b6d4;
+      --cyan-deep: #0891b2;
+      --cyan-dark: #155e75;
+      --card-gradient: linear-gradient(145deg, #22d3ee 0%, #06b6d4 45%, #0e7490 100%);
+      --pill-gradient: linear-gradient(90deg, #67e8f9 0%, #22d3ee 55%, #06b6d4 100%);
+      --text-light: #f8fafc;
+      --text-dark: #0f172a;
+      --footer-bg: #f3f4f6;
+      --radius-card: 24px;
+      --radius-shell: 32px;
+      --flip-transition: transform 0.65s cubic-bezier(0.4, 0.2, 0.2, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-light);
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    /* =========================================================================
+       2. BARRA DE NAVEGACIÓN SUPERIOR (<header>)
+       ========================================================================= */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: var(--bg-header);
+      border-bottom: 1px solid rgba(34, 211, 238, 0.14);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .header-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-shrink: 0;
+    }
+
+    .header-brand img {
+      width: 36px;
+      height: 36px;
+      display: block;
+      object-fit: contain;
+    }
+
+    .main-nav {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .nav-item {
+      position: relative;
+    }
+
+    .nav-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      color: #e2e8f0;
+      font-size: 0.92rem;
+      font-weight: 500;
+      padding: 0.45rem 0.25rem;
+      transition: color 0.2s ease;
+    }
+
+    .nav-trigger:hover,
+    .nav-trigger:focus-visible,
+    .nav-item.open .nav-trigger {
+      color: var(--cyan-primary);
+      outline: none;
+    }
+
+    .nav-chevron {
+      width: 12px;
+      height: 12px;
+      transition: transform 0.2s ease;
+    }
+
+    .nav-item.open .nav-chevron,
+    .nav-item:hover .nav-chevron {
+      transform: rotate(180deg);
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      top: calc(100% + 0.5rem);
+      left: 50%;
+      transform: translateX(-50%) translateY(6px);
+      min-width: 230px;
+      background: rgba(5, 10, 20, 0.97);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      border-radius: 14px;
+      padding: 0.5rem;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+    }
+
+    .nav-item:hover .dropdown-menu,
+    .nav-item.open .dropdown-menu {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .dropdown-menu a {
+      display: block;
+      padding: 0.55rem 0.85rem;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .dropdown-menu a:hover {
+      background: rgba(34, 211, 238, 0.16);
+      color: #ffffff;
+    }
+
+    .social-links {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    .social-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      color: #ffffff;
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+
+    .social-link:hover {
+      color: var(--cyan-primary);
+      transform: translateY(-1px);
+    }
+
+    .social-link svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+    }
+
+    .mobile-toggle {
+      display: none;
+      color: #ffffff;
+      padding: 0.4rem;
+    }
+
+    /* =========================================================================
+       3. SECCIÓN HERO / BANNER PRINCIPAL (FONDO DE CIRCUITOS AZULES ANIMADOS)
+       ========================================================================= */
+    .hero-banner {
+      position: relative;
+      min-height: 390px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 0;
+      overflow: hidden;
+      background-color: #010510;
+      background-image:
+        radial-gradient(circle at 18% 22%, rgba(14, 165, 233, 0.28) 0%, transparent 42%),
+        radial-gradient(circle at 82% 24%, rgba(34, 211, 238, 0.24) 0%, transparent 44%),
+        radial-gradient(circle at 50% 82%, rgba(2, 132, 199, 0.3) 0%, transparent 48%),
+        linear-gradient(180deg, #01040c 0%, #04132a 50%, #010510 100%);
+    }
+
+    .hero-circuit-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.92;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hero-circuit-pulse {
+      stroke-dasharray: 65 260;
+      stroke-dashoffset: 325;
+      animation: heroCircuitFlow 4.6s linear infinite;
+    }
+
+    .hero-circuit-pulse-alt {
+      stroke-dasharray: 50 290;
+      stroke-dashoffset: 340;
+      animation: heroCircuitFlow 6.2s linear infinite;
+      animation-delay: -2.4s;
+    }
+
+    @keyframes heroCircuitFlow {
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    .hero-overlay-band {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      background: linear-gradient(90deg,
+          rgba(3, 9, 20, 0.92) 0%,
+          rgba(6, 18, 36, 0.8) 50%,
+          rgba(3, 9, 20, 0.92) 100%);
+      border-top: 1px solid rgba(34, 211, 238, 0.22);
+      border-bottom: 1px solid rgba(34, 211, 238, 0.22);
+      backdrop-filter: blur(4px);
+      padding: 1.85rem 1.5rem;
+    }
+
+    .hero-content {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2.5rem;
+    }
+
+    .hero-logo-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .hero-logo-img {
+      width: 210px;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 0 18px rgba(34, 197, 94, 0.116));
+    }
+
+    .hero-brand-name {
+      margin-top: 0.35rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      line-height: 1.05;
+      color: #06b6d4;
+    }
+
+    .hero-brand-name .line-1,
+    .hero-brand-name .line-2 {
+      display: block;
+      font-size: 1.55rem;
+    }
+
+    .hero-brand-sub {
+      display: block;
+      margin-top: 0.15rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.48em;
+      color: #67e8f9;
+    }
+
+    .hero-title {
+      font-size: clamp(1.75rem, 3.6vw, 2.85rem);
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      text-align: left;
+      color: #ffffff;
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.7);
+    }
+
+    .hero-title .cyan {
+      color: var(--cyan-primary);
+    }
+
+    /* =========================================================================
+       4. BANDA BLANCA DE MARCAS EN MOVIMIENTO CONTINUO (MARQUEE)
+       ========================================================================= */
+    .brands-section {
+      background-color: #ffffff;
+      padding: 1.65rem 0;
+      overflow: hidden;
+      border-top: 1px solid #e2e8f0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .marquee-viewport {
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+      mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
+    }
+
+    .marquee-track {
+      display: flex;
+      align-items: center;
+      width: max-content;
+      animation: brandsScroll 26s linear infinite;
+    }
+
+    .marquee-viewport:hover .marquee-track {
+      animation-play-state: paused;
+    }
+
+    .marquee-group {
+      display: flex;
+      align-items: center;
+      gap: 4.2rem;
+      padding-right: 4.2rem;
+    }
+
+    .brand-logo-item {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 44px;
+      color: #0f172a;
+      opacity: 0.92;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .brand-logo-item:hover {
+      opacity: 1;
+      transform: scale(1.04);
+    }
+
+    @keyframes brandsScroll {
+      0% {
+        transform: translateX(0);
+      }
+
+      100% {
+        transform: translateX(-50%);
+      }
+    }
+
+    /* =========================================================================
+       5. ESCENARIO PRINCIPAL DE CIRCUITOS AZUL PROFUNDO DINÁMICO
+       ========================================================================= */
+    .circuits-stage {
+      --mouse-x: 50%;
+      --mouse-y: 30%;
+      position: relative;
+      padding: 3rem 1.25rem 4rem;
+      background-color: #010612;
+      background-image:
+        radial-gradient(ellipse at 22% 16%, rgba(14, 165, 233, 0.22) 0%, transparent 48%),
+        radial-gradient(ellipse at 80% 34%, rgba(34, 211, 238, 0.2) 0%, transparent 46%),
+        radial-gradient(ellipse at 16% 72%, rgba(2, 132, 199, 0.24) 0%, transparent 50%),
+        radial-gradient(ellipse at 76% 88%, rgba(56, 189, 248, 0.22) 0%, transparent 48%),
+        linear-gradient(180deg, #01050e 0%, #03132b 50%, #010612 100%);
+      overflow: hidden;
+    }
+
+    .circuits-stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(520px circle at var(--mouse-x) var(--mouse-y),
+          rgba(56, 189, 248, 0.16),
+          rgba(6, 182, 212, 0.08) 42%,
+          transparent 72%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Orbes ambientales en movimiento lento */
+    .circuit-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(75px);
+      opacity: 0.36;
+      pointer-events: none;
+      z-index: 0;
+      will-change: transform;
+    }
+
+    .circuit-orb-1 {
+      width: 420px;
+      height: 420px;
+      top: 6%;
+      left: -8%;
+      background: radial-gradient(circle, rgba(14, 165, 233, 0.85), transparent 70%);
+      animation: blueOrbOne 17s ease-in-out infinite alternate;
+    }
+
+    .circuit-orb-2 {
+      width: 380px;
+      height: 380px;
+      top: 44%;
+      right: -6%;
+      background: radial-gradient(circle, rgba(34, 211, 238, 0.78), transparent 70%);
+      animation: blueOrbTwo 21s ease-in-out infinite alternate;
+    }
+
+    .circuit-orb-3 {
+      width: 440px;
+      height: 440px;
+      bottom: 4%;
+      left: 26%;
+      background: radial-gradient(circle, rgba(2, 132, 199, 0.72), transparent 70%);
+      animation: blueOrbThree 19s ease-in-out infinite alternate;
+    }
+
+    @keyframes blueOrbOne {
+      0% {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+
+      100% {
+        transform: translate3d(70px, 85px, 0) scale(1.14);
+      }
+    }
+
+    @keyframes blueOrbTwo {
+      0% {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+
+      100% {
+        transform: translate3d(-75px, -65px, 0) scale(1.12);
+      }
+    }
+
+    @keyframes blueOrbThree {
+      0% {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+
+      100% {
+        transform: translate3d(65px, -70px, 0) scale(1.12);
+      }
+    }
+
+    .circuits-bg-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.88;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .circuit-pulse {
+      stroke-dasharray: 110 420;
+      stroke-dashoffset: 530;
+      animation: circuitFlow 6.2s linear infinite;
+    }
+
+    .circuit-pulse-slow {
+      stroke-dasharray: 90 480;
+      stroke-dashoffset: 570;
+      animation: circuitFlow 9.2s linear infinite;
+      animation-delay: -3.2s;
+    }
+
+    .circuit-pulse-fast {
+      stroke-dasharray: 75 340;
+      stroke-dashoffset: 415;
+      animation: circuitFlow 4.6s linear infinite;
+      animation-delay: -1.6s;
+    }
+
+    @keyframes circuitFlow {
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    .circuit-node {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: blueNodePulse 3.4s ease-in-out infinite;
+    }
+
+    .circuit-node-delay {
+      animation-delay: -1.7s;
+    }
+
+    @keyframes blueNodePulse {
+
+      0%,
+      100% {
+        opacity: 0.42;
+        transform: scale(0.92);
+      }
+
+      50% {
+        opacity: 1;
+        transform: scale(1.18);
+      }
+    }
+
+    .stage-inner {
+      position: relative;
+      z-index: 2;
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3rem;
+    }
+
+    .section-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0.55rem 1.8rem;
+      border-radius: 999px;
+      background: var(--pill-gradient);
+      color: var(--text-dark);
+      font-size: 0.96rem;
+      font-weight: 700;
+      box-shadow: 0 8px 22px rgba(6, 182, 212, 0.35);
+      line-height: 1.25;
+    }
+
+    .section-pill-sm {
+      padding: 0.4rem 1.5rem;
+      font-size: 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+
+    /* =========================================================================
+       6. SECCIÓN 1: HUD HOLOGRÁFICO INTERACTIVO
+       ========================================================================= */
+    .hud-app {
+      --c-cyan-bright: #00F0FF;
+      --c-cyan: #00D8FF;
+      --c-blue: #009DFF;
+      --c-bg-1: #06142A;
+      --c-bg-2: #081B38;
+      --c-white: #EAF7FF;
+      --c-dim: #5FA9CC;
+      --glass-bg: rgba(6, 20, 42, 0.45);
+      --glass-border: rgba(0, 216, 255, 0.55);
+      --glow: 0 0 12px rgba(0, 216, 255, .55), 0 0 32px rgba(0, 157, 255, .25);
+      --font-mono: 'Consolas', 'SFMono-Regular', 'Courier New', monospace;
+      --transition-ms: 650ms;
+
+      position: relative;
+      width: 100%;
+      height: min(72vh, 520px);
+      min-height: 390px;
+      border-radius: 20px;
+      border: 1px solid rgba(0, 216, 255, 0.38);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65), var(--glow);
+      overflow: hidden;
+      background: radial-gradient(ellipse at center, var(--c-bg-2) 0%, var(--c-bg-1) 50%, #020812 100%);
+    }
+
+    #bgCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .hex-pattern {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: .12;
+      background-image:
+        linear-gradient(30deg, rgba(0, 216, 255, .16) 12%, transparent 12.5%, transparent 87%, rgba(0, 216, 255, .16) 87.5%, rgba(0, 216, 255, .16)),
+        linear-gradient(150deg, rgba(0, 216, 255, .16) 12%, transparent 12.5%, transparent 87%, rgba(0, 216, 255, .16) 87.5%, rgba(0, 216, 255, .16));
+      background-size: 32px 56px;
+    }
+
+    .scan-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -10%;
+      height: 2px;
+      z-index: 2;
+      pointer-events: none;
+      background: linear-gradient(90deg, transparent, rgba(0, 240, 255, .2), rgba(0, 240, 255, .75), rgba(0, 240, 255, .2), transparent);
+      box-shadow: 0 0 15px rgba(0, 240, 255, .5), 0 0 40px rgba(0, 157, 255, .25);
+      animation: scanMove 7s linear infinite;
+    }
+
+    @keyframes scanMove {
+      0% {
+        transform: translateY(0);
+      }
+
+      100% {
+        transform: translateY(620px);
+      }
+    }
+
+    .vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      box-shadow: inset 0 0 110px rgba(0, 0, 0, .72), inset 0 0 36px rgba(0, 80, 160, .14);
+    }
+
+    .hud-frame {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .corner {
+      position: absolute;
+      width: 32px;
+      height: 32px;
+      border-color: rgba(0, 216, 255, .65);
+      border-style: solid;
+      filter: drop-shadow(0 0 5px rgba(0, 216, 255, .45));
+    }
+
+    .corner-tl {
+      top: 12px;
+      left: 12px;
+      border-width: 2px 0 0 2px;
+    }
+
+    .corner-tr {
+      top: 12px;
+      right: 12px;
+      border-width: 2px 2px 0 0;
+    }
+
+    .corner-bl {
+      bottom: 12px;
+      left: 12px;
+      border-width: 0 0 2px 2px;
+    }
+
+    .corner-br {
+      bottom: 12px;
+      right: 12px;
+      border-width: 0 2px 2px 0;
+    }
+
+    .hud-top-bar {
+      position: absolute;
+      top: 16px;
+      left: 56px;
+      right: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--c-dim);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .hud-top-bar span {
+      text-shadow: 0 0 8px rgba(0, 216, 255, .35);
+    }
+
+    #hudClock {
+      color: var(--c-cyan-bright);
+    }
+
+    .hud-side {
+      position: absolute;
+      top: 52px;
+      bottom: 52px;
+      width: 132px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+      opacity: .92;
+      z-index: 5;
+    }
+
+    .hud-side-left {
+      left: 14px;
+    }
+
+    .hud-side-right {
+      right: 14px;
+      align-items: flex-end;
+      text-align: right;
+    }
+
+    .stat-panel {
+      width: 100%;
+      border: 1px solid rgba(0, 216, 255, .35);
+      background: linear-gradient(180deg, rgba(0, 157, 255, .08), rgba(0, 0, 0, 0));
+      padding: 5px 8px;
+      border-radius: 2px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--c-dim);
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%);
+    }
+
+    .stat-panel .label {
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      font-size: 9px;
+      opacity: .78;
+    }
+
+    .stat-panel .value {
+      color: var(--c-cyan-bright);
+      font-size: 12px;
+      font-weight: 700;
+      margin: 2px 0;
+    }
+
+    .stat-bar {
+      height: 4px;
+      background: rgba(0, 157, 255, .15);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-top: 3px;
+    }
+
+    .stat-bar i {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, var(--c-blue), var(--c-cyan-bright));
+      transition: width .6s ease;
+    }
+
+    .radar-box {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      position: relative;
+    }
+
+    .radar-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .radar-sweep {
+      transform-origin: 50% 50%;
+      animation: radarSpin 4s linear infinite;
+    }
+
+    @keyframes radarSpin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .radar-blip {
+      animation: blipPulse 2.6s ease-in-out infinite;
+    }
+
+    @keyframes blipPulse {
+
+      0%,
+      100% {
+        opacity: .15;
+      }
+
+      50% {
+        opacity: 1;
+      }
+    }
+
+    .wave-graph path {
+      fill: none;
+      stroke: var(--c-cyan);
+      stroke-width: 1.4;
+      animation: waveShift 3.2s linear infinite;
+    }
+
+    @keyframes waveShift {
+      0% {
+        stroke-dashoffset: 0;
+      }
+
+      100% {
+        stroke-dashoffset: -60;
+      }
+    }
+
+    .tablet-wrap {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 50px 168px;
+    }
+
+    .tablet {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      box-shadow: var(--glow), inset 0 0 50px rgba(0, 157, 255, .08);
+      overflow: hidden;
+    }
+
+    .tablet-content {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .hud-slide {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      overflow: hidden;
+    }
+
+    .hud-slide img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+    }
+
+    .hud-slide::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(2, 8, 23, 0.5) 0%, rgba(2, 8, 23, 0.76) 100%);
+      z-index: 1;
+    }
+
+    .hud-slide-content {
+      position: relative;
+      z-index: 2;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .hud-slide-title {
+      font-size: clamp(1.35rem, 2.8vw, 2.1rem);
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.15;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.8);
+    }
+
+    .hud-slide-desc {
+      font-size: 0.9rem;
+      color: #e2e8f0;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+    }
+
+    .hud-cta-btn {
+      margin-top: 0.35rem;
+      padding: 0.62rem 1.75rem;
+      border-radius: 999px;
+      background: #020617;
+      border: 1px solid rgba(0, 216, 255, 0.6);
+      color: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .hud-cta-btn:hover {
+      background: #0891b2;
+      transform: translateY(-2px);
+    }
+
+    .tablet-content.leave-left {
+      animation: leaveLeft var(--transition-ms) ease forwards;
+    }
+
+    .tablet-content.leave-right {
+      animation: leaveRight var(--transition-ms) ease forwards;
+    }
+
+    .tablet-content.enter-left {
+      animation: enterLeft var(--transition-ms) ease forwards;
+    }
+
+    .tablet-content.enter-right {
+      animation: enterRight var(--transition-ms) ease forwards;
+    }
+
+    @keyframes leaveLeft {
+      to {
+        opacity: 0;
+        transform: translateX(-36px) scale(.97);
+        filter: blur(5px);
+      }
+    }
+
+    @keyframes leaveRight {
+      to {
+        opacity: 0;
+        transform: translateX(36px) scale(.97);
+        filter: blur(5px);
+      }
+    }
+
+    @keyframes enterLeft {
+      from {
+        opacity: 0;
+        transform: translateX(36px) scale(.97);
+        filter: blur(5px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    @keyframes enterRight {
+      from {
+        opacity: 0;
+        transform: translateX(-36px) scale(.97);
+        filter: blur(5px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    .hud-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--glass-border);
+      background: rgba(6, 20, 42, .65);
+      backdrop-filter: blur(6px);
+      color: var(--c-cyan-bright);
+      font-size: 20px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 14px rgba(0, 216, 255, .25);
+      transition: box-shadow .25s ease, transform .25s ease, background .25s ease;
+      z-index: 6;
+    }
+
+    .hud-nav-btn:hover {
+      background: rgba(0, 157, 255, .22);
+      box-shadow: 0 0 22px rgba(0, 216, 255, .55);
+    }
+
+    .hud-nav-btn:active {
+      transform: translateY(-50%) scale(.92);
+    }
+
+    .hud-nav-prev {
+      left: 152px;
+    }
+
+    .hud-nav-next {
+      right: 152px;
+    }
+
+    .indicators {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      z-index: 6;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(0, 216, 255, .25);
+      border: 1px solid rgba(0, 216, 255, .5);
+      cursor: pointer;
+      transition: all .25s ease;
+    }
+
+    .dot.active {
+      background: var(--c-cyan-bright);
+      box-shadow: 0 0 10px var(--c-cyan-bright);
+      width: 22px;
+      border-radius: 5px;
+    }
+
+    /* =========================================================================
+       7. SECCIÓN 2: PRODUCTOS Y SERVICIOS (TARJETAS CIAN CON FLIP 3D)
+       ========================================================================= */
+    .services-section {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2.25rem;
+    }
+
+    .services-row-grid {
+      width: 100%;
+      max-width: 780px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2.25rem;
+    }
+
+    .service-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .flip-card {
+      width: 100%;
+      perspective: 1200px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .flip-card.service-card {
+      height: 280px;
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: var(--flip-transition);
+    }
+
+    .flip-card.is-flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-card:focus-visible .flip-face {
+      box-shadow: 0 0 0 3px #ffffff, 0 14px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: var(--radius-card);
+      background: var(--card-gradient);
+      color: #ffffff;
+      padding: 1.5rem 1.45rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      box-shadow: 0 16px 34px rgba(2, 6, 23, 0.5);
+      border: 1px solid rgba(103, 232, 249, 0.45);
+    }
+
+    .flip-face-back {
+      transform: rotateY(180deg);
+      justify-content: center;
+      gap: 0.9rem;
+      background: linear-gradient(145deg, #0e7490 0%, #155e75 55%, #083344 100%);
+    }
+
+    .service-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .service-icon {
+      width: 104px;
+      height: 92px;
+      color: #ffffff;
+    }
+
+    .service-desc {
+      font-size: 0.88rem;
+      color: #ecfeff;
+      line-height: 1.4;
+    }
+
+    .service-back-link {
+      padding: 0.5rem 1.25rem;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #083344;
+      font-size: 0.82rem;
+      font-weight: 700;
+      transition: transform 0.2s ease;
+    }
+
+    .service-back-link:hover {
+      transform: scale(1.04);
+    }
+
+    .flip-hint {
+      font-size: 0.72rem;
+      color: rgba(236, 254, 255, 0.78);
+    }
+
+    /* =========================================================================
+       8. SECCIÓN 3: CONTACTANOS (UBÍCANOS + FORMULARIO)
+       ========================================================================= */
+    .contact-section {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .contact-shell {
+      width: 100%;
+      max-width: 900px;
+      border-radius: var(--radius-shell);
+      background: rgba(6, 24, 48, 0.52);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      backdrop-filter: blur(6px);
+      padding: 2.25rem;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2.25rem;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .contact-col-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 1.1rem;
+    }
+
+    .contact-info-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .contact-info-list li {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 0.9rem;
+      color: #e2e8f0;
+    }
+
+    .contact-info-list svg {
+      width: 18px;
+      height: 18px;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .map-card {
+      width: 100%;
+      height: 185px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      margin-bottom: 1rem;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .map-card svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .contact-socials {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .contact-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .contact-input {
+      width: 100%;
+      padding: 0.8rem 1.05rem;
+      border-radius: 16px;
+      border: 1px solid rgba(103, 232, 249, 0.4);
+      background: linear-gradient(90deg, rgba(34, 211, 238, 0.72) 0%, rgba(8, 145, 178, 0.55) 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .contact-input::placeholder {
+      color: rgba(255, 255, 255, 0.9);
+      font-weight: 500;
+    }
+
+    .contact-input:focus {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.25);
+    }
+
+    textarea.contact-input {
+      min-height: 148px;
+      resize: vertical;
+    }
+
+    .contact-submit-btn {
+      align-self: flex-end;
+      padding: 0.72rem 1.85rem;
+      border-radius: 999px;
+      background: var(--pill-gradient);
+      color: var(--text-dark);
+      font-size: 0.9rem;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(34, 211, 238, 0.35);
+      transition: transform 0.2s ease;
+    }
+
+    .contact-submit-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .form-feedback {
+      font-size: 0.84rem;
+      font-weight: 600;
+      min-height: 1.2rem;
+    }
+
+    .form-feedback.ok {
+      color: #67e8f9;
+    }
+
+    .form-feedback.err {
+      color: #fda4af;
+    }
+
+    /* =========================================================================
+       9. PIE DE PÁGINA (<footer>)
+       ========================================================================= */
+    .site-footer {
+      background-color: var(--footer-bg);
+      color: var(--text-dark);
+      border-top: 1px solid #d1d5db;
+    }
+
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+    }
+
+    .footer-brand {
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .footer-brand img {
+      width: 34px;
+      height: 34px;
+      display: block;
+      object-fit: contain;
+    }
+
+    .footer-copy {
+      text-align: center;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: #1f2937;
+      line-height: 1.4;
+    }
+
+    .footer-copy span {
+      display: block;
+    }
+
+    .footer-socials {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .footer-socials a {
+      color: #090d16;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .footer-socials a:hover {
+      opacity: 0.72;
+      transform: translateY(-1px);
+    }
+
+    .footer-socials svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+    }
+
+    /* =========================================================================
+       10. RESPONSIVIDAD
+       ========================================================================= */
+    @media (max-width: 860px) {
+      .hero-content {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .hero-title {
+        text-align: center;
+      }
+
+      .contact-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .hud-side {
+        width: 96px;
+        gap: 7px;
+        opacity: .84;
+      }
+
+      .hud-side-left {
+        left: 8px;
+      }
+
+      .hud-side-right {
+        right: 8px;
+      }
+
+      .stat-panel {
+        padding: 4px 6px;
+        font-size: 8px;
+      }
+
+      .stat-panel .label {
+        font-size: 7px;
+      }
+
+      .stat-panel .value {
+        font-size: 10px;
+      }
+
+      .tablet-wrap {
+        padding: 48px 116px;
+      }
+
+      .hud-nav-prev {
+        left: 112px;
+      }
+
+      .hud-nav-next {
+        right: 112px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .main-nav {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: rgba(5, 8, 13, 0.98);
+        border-bottom: 1px solid rgba(34, 211, 238, 0.16);
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.25rem;
+        padding: 0.85rem 1.25rem 1.25rem;
+        display: none;
+      }
+
+      .main-nav.mobile-open {
+        display: flex;
+      }
+
+      .nav-trigger {
+        width: 100%;
+        justify-content: space-between;
+        padding: 0.65rem 0.4rem;
+      }
+
+      .dropdown-menu {
+        position: static;
+        transform: none;
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        display: none;
+        box-shadow: none;
+        margin-bottom: 0.35rem;
+      }
+
+      .nav-item.open .dropdown-menu {
+        display: block;
+      }
+
+      .mobile-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .services-row-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hud-app {
+        height: 390px;
+      }
+
+      .hud-side {
+        width: 58px;
+        top: 46px;
+        bottom: 46px;
+        gap: 4px;
+        opacity: .74;
+      }
+
+      .hud-side-left {
+        left: 4px;
+      }
+
+      .hud-side-right {
+        right: 4px;
+      }
+
+      .stat-panel {
+        padding: 3px 4px;
+        font-size: 6px;
+      }
+
+      .stat-panel .label {
+        font-size: 5.5px;
+        letter-spacing: .05em;
+      }
+
+      .stat-panel .value {
+        font-size: 7.5px;
+      }
+
+      .hud-top-bar {
+        left: 16px;
+        right: 16px;
+        font-size: 8px;
+      }
+
+      .tablet-wrap {
+        padding: 42px 66px;
+      }
+
+      .hud-nav-btn {
+        width: 30px;
+        height: 30px;
+        font-size: 15px;
+      }
+
+      .hud-nav-prev {
+        left: 6px;
+      }
+
+      .hud-nav-next {
+        right: 6px;
+      }
+
+      .hud-slide {
+        padding: 1.15rem;
+      }
+
+      .footer-inner {
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      .marquee-track,
+      .hero-circuit-pulse,
+      .hero-circuit-pulse-alt,
+      .circuit-orb,
+      .circuit-pulse,
+      .circuit-pulse-slow,
+      .circuit-pulse-fast,
+      .circuit-node,
+      .scan-line,
+      .radar-sweep,
+      .radar-blip,
+      .wave-graph path {
+        animation: none;
+      }
+
+      .flip-card-inner {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- =======================================================================
+       A. BARRA DE NAVEGACIÓN SUPERIOR
+       ======================================================================= -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="header-brand" aria-label="Inicio System Core EIRL">
+        <img src="../logo_Sin_Letras.png" alt="Logo System Core EIRL" />
+      </a>
+
+      <button type="button" class="mobile-toggle" id="mobileMenuBtn" aria-label="Abrir menú de navegación"
+        aria-expanded="false">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+        </svg>
+      </button>
+
+      <nav class="main-nav" id="mainNav" aria-label="Navegación principal">
+        <div class="nav-item">
+          <button type="button" class="nav-trigger" aria-expanded="false">
+            Nosotros
+            <svg class="nav-chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd"
+                d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+                clip-rule="evenodd" />
+            </svg>
+          </button>
+          <div class="dropdown-menu">
+            <a href="index.html">Inicio</a>
+            <a href="index.html#productos-servicios">Productos y Servicios</a>
+            <a href="index.html#contactanos">Contáctanos</a>
+          </div>
+        </div>
+
+        <div class="nav-item">
+          <button type="button" class="nav-trigger" aria-expanded="false">
+            Productos
+            <svg class="nav-chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd"
+                d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+                clip-rule="evenodd" />
+            </svg>
+          </button>
+          <div class="dropdown-menu">
+            <a href="Soluciones_Tecnologicas.html">Soluciones Tecnológicas</a>
+            <a href="proyectos-civiles.html">Proyectos Civiles y Arquitectónicos</a>
+            <a href="gestion-empresarial.html">Gestión Empresarial</a>
+          </div>
+        </div>
+
+        <div class="nav-item">
+          <button type="button" class="nav-trigger" aria-expanded="false">
+            Servicios
+            <svg class="nav-chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd"
+                d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+                clip-rule="evenodd" />
+            </svg>
+          </button>
+          <div class="dropdown-menu">
+            <a href="Soluciones_Tecnologicas.html#plataformas">Desarrollo de Software</a>
+            <a href="proyectos-civiles.html#contamos">Construcción y Maquinaria</a>
+            <a href="gestion-empresarial.html#ofrecemos">Asesoría y Limpieza Corporativa</a>
+          </div>
+        </div>
+
+        <div class="nav-item">
+          <button type="button" class="nav-trigger" aria-expanded="false">
+            Marcas
+            <svg class="nav-chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd"
+                d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+                clip-rule="evenodd" />
+            </svg>
+          </button>
+          <div class="dropdown-menu">
+            <a href="#marcas">Ecosistema tecnológico</a>
+            <a href="#marcas">Aliados y plataformas</a>
+          </div>
+        </div>
+      </nav>
+
+      <div class="social-links" aria-label="Redes sociales">
+        <a href="https://www.facebook.com/profile.php?id=61597112762528" class="social-link" aria-label="Facebook">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path
+              d="M12 2C6.477 2 2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.879V14.89h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.989C18.343 21.129 22 16.99 22 12c0-5.523-4.477-10-10-10z" />
+          </svg>
+        </a>
+        <a href="https://www.instagram.com/sc_eirl/" class="social-link" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="5" />
+            <circle cx="12" cy="12" r="4" />
+            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+          </svg>
+        </a>
+        <a href="https://x.com/CoreEirl" class="social-link" aria-label="X (Twitter)">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path
+              d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+          </svg>
+        </a>
+        <a href="https://www.tiktok.com/@sc_eirl?is_from_webapp=1&sender_device=pc" class="social-link"
+          aria-label="Tiktok">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+            <path
+              d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- =====================================================================
+         B. SECCIÓN HERO / BANNER PRINCIPAL
+         ===================================================================== -->
+    <section id="inicio" class="hero-banner">
+      <svg class="hero-circuit-svg" viewBox="0 0 1400 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <filter id="heroBlueGlow">
+            <feGaussianBlur stdDeviation="3" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        <!-- Pistas PCB azules en el encabezado -->
+        <g stroke="#0284c7" stroke-width="2" fill="none" opacity="0.58" filter="url(#heroBlueGlow)">
+          <path d="M45 0 V105 L95 155 V275 L55 315 V420" />
+          <path d="M110 0 V70 L165 125 V300 L120 345 V420" />
+          <path d="M185 0 V90 L240 145 V260 L295 315 V420" />
+          <path d="M265 420 V290 L325 230 V95 L370 50 V0" />
+          <path d="M430 0 V85 L490 145 V280 L445 325 V420" />
+          <path d="M560 0 V65 L615 120 V305 L575 345 V420" />
+          <path d="M710 0 V95 L665 140 V285 L725 345 V420" />
+          <path d="M845 0 V75 L895 125 V295 L835 355 V420" />
+          <path d="M985 0 V110 L930 165 V270 L995 335 V420" />
+          <path d="M1110 420 V305 L1055 250 V115 L1120 50 V0" />
+          <path d="M1215 0 V85 L1270 140 V290 L1220 340 V420" />
+          <path d="M1335 0 V115 L1290 160 V275 L1345 330 V420" />
+        </g>
+
+        <!-- Pulsos de datos en cian brillante -->
+        <g fill="none" stroke-linecap="round" filter="url(#heroBlueGlow)">
+          <path class="hero-circuit-pulse" d="M45 0 V105 L95 155 V275 L55 315 V420" stroke="#38bdf8"
+            stroke-width="2.8" />
+          <path class="hero-circuit-pulse-alt" d="M185 0 V90 L240 145 V260 L295 315 V420" stroke="#67e8f9"
+            stroke-width="2.6" />
+          <path class="hero-circuit-pulse" d="M430 0 V85 L490 145 V280 L445 325 V420" stroke="#22d3ee"
+            stroke-width="2.8" />
+          <path class="hero-circuit-pulse-alt" d="M710 0 V95 L665 140 V285 L725 345 V420" stroke="#38bdf8"
+            stroke-width="2.8" />
+          <path class="hero-circuit-pulse" d="M985 0 V110 L930 165 V270 L995 335 V420" stroke="#67e8f9"
+            stroke-width="2.6" />
+          <path class="hero-circuit-pulse-alt" d="M1215 0 V85 L1270 140 V290 L1220 340 V420" stroke="#22d3ee"
+            stroke-width="2.8" />
+        </g>
+
+        <!-- Nodos luminosos y pads de circuito -->
+        <g filter="url(#heroBlueGlow)">
+          <circle class="circuit-node" cx="95" cy="155" r="5" fill="#67e8f9" />
+          <circle class="circuit-node circuit-node-delay" cx="165" cy="125" r="7" fill="none" stroke="#38bdf8"
+            stroke-width="2" />
+          <circle class="circuit-node" cx="240" cy="145" r="4.5" fill="#22d3ee" />
+          <circle class="circuit-node circuit-node-delay" cx="325" cy="230" r="6" fill="#38bdf8" />
+          <circle class="circuit-node" cx="490" cy="145" r="8" fill="none" stroke="#67e8f9" stroke-width="2" />
+          <circle class="circuit-node circuit-node-delay" cx="615" cy="120" r="4.5" fill="#67e8f9" />
+          <circle class="circuit-node" cx="665" cy="140" r="5" fill="#22d3ee" />
+          <circle class="circuit-node circuit-node-delay" cx="895" cy="125" r="7" fill="none" stroke="#38bdf8"
+            stroke-width="2" />
+          <circle class="circuit-node" cx="930" cy="165" r="5" fill="#67e8f9" />
+          <circle class="circuit-node circuit-node-delay" cx="1055" cy="250" r="5.5" fill="#38bdf8" />
+          <circle class="circuit-node" cx="1270" cy="140" r="7.5" fill="none" stroke="#22d3ee" stroke-width="2" />
+          <circle class="circuit-node circuit-node-delay" cx="1290" cy="160" r="4.5" fill="#67e8f9" />
+        </g>
+      </svg>
+
+      <div class="hero-overlay-band">
+        <div class="hero-content">
+          <!-- Logo completo de SYSTEM CORE EIRL -->
+          <div class="hero-logo-block">
+            <img class="hero-logo-img" src="../../frontend/frontend_syco/public/assets/logos/Logo_Movimiento.gif"
+              alt="Logo completo System Core EIRL" />
+            <!-- img class="hero-logo-img" src="../../frontend/frontend_syco/public/assets/logos/Logo_Index.png"
+              alt="Logo completo System Core EIRL" / -->
+          </div>
+
+          <h1 class="hero-title">
+            SOLUCIONES <span class="cyan">TECNOLÓGICAS</span><br />
+            QUE GENERAN <span class="cyan">CONFIANZA</span>
+          </h1>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         C. BANDA BLANCA DE MARCAS EN MOVIMIENTO CONTINUO (MARQUEE)
+         ===================================================================== -->
+    <section id="marcas" class="brands-section" aria-label="Marcas y plataformas tecnológicas">
+      <div class="marquee-viewport">
+        <div class="marquee-track">
+          <div class="marquee-group">
+            <div class="brand-logo-item" title="Canva">
+              <svg width="112" height="36" viewBox="0 0 112 36" fill="none" aria-label="Canva">
+                <text x="6" y="26" fill="#0f172a" font-family="Georgia, 'Times New Roman', serif" font-style="italic"
+                  font-weight="700" font-size="25" letter-spacing="-0.5">Canva</text>
+              </svg>
+            </div>
+            <div class="brand-logo-item" title="Amazon">
+              <svg width="122" height="40" viewBox="0 0 122 40" fill="none" aria-label="amazon">
+                <text x="8" y="23" fill="#111827" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-weight="800"
+                  font-size="22" letter-spacing="-0.6">amazon</text>
+                <path d="M20 29 C42 38, 76 37, 98 27" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" />
+                <path d="M91 25 L100 26.5 L95 34" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+            </div>
+            <div class="brand-logo-item" title="OpenAI">
+              <svg width="134" height="38" viewBox="0 0 134 38" fill="none" aria-label="OpenAI">
+                <g transform="translate(8, 7)" stroke="#0f172a" stroke-width="1.8">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 3 V21 M4.2 7.5 L19.8 16.5 M19.8 7.5 L4.2 16.5" />
+                </g>
+                <text x="36" y="25" fill="#0f172a" font-family="'Plus Jakarta Sans', Arial, sans-serif"
+                  font-weight="700" font-size="20">OpenAI</text>
+              </svg>
+            </div>
+            <div class="brand-logo-item" title="Linktree">
+              <svg width="138" height="38" viewBox="0 0 138 38" fill="none" aria-label="Linktree">
+                <text x="6" y="25" fill="#0f172a" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-weight="800"
+                  font-size="20" letter-spacing="-0.4">Linktree</text>
+                <g transform="translate(106, 8)" stroke="#22c55e" stroke-width="3" stroke-linecap="round">
+                  <path d="M10 2 V18" />
+                  <path d="M3 7 L17 17" />
+                  <path d="M17 7 L3 17" />
+                  <path d="M2 12 H18" />
+                </g>
+              </svg>
+            </div>
+            <div class="brand-logo-item" title="Oracle">
+              <svg width="138" height="36" viewBox="0 0 138 36" fill="none" aria-label="ORACLE">
+                <text x="6" y="25" fill="#e11d1d" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-weight="800"
+                  font-size="20" letter-spacing="2.2">ORACLE</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="marquee-group" aria-hidden="true">
+            <div class="brand-logo-item">
+              <svg width="112" height="36" viewBox="0 0 112 36" fill="none">
+                <text x="6" y="26" fill="#0f172a" font-family="Georgia, 'Times New Roman', serif" font-style="italic"
+                  font-weight="700" font-size="25" letter-spacing="-0.5">Canva</text>
+              </svg>
+            </div>
+            <div class="brand-logo-item">
+              <svg width="122" height="40" viewBox="0 0 122 40" fill="none">
+                <text x="8" y="23" fill="#111827" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-weight="800"
+                  font-size="22" letter-spacing="-0.6">amazon</text>
+                <path d="M20 29 C42 38, 76 37, 98 27" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" />
+                <path d="M91 25 L100 26.5 L95 34" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+            </div>
+            <div class="brand-logo-item">
+              <svg width="134" height="38" viewBox="0 0 134 38" fill="none">
+                <g transform="translate(8, 7)" stroke="#0f172a" stroke-width="1.8">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 3 V21 M4.2 7.5 L19.8 16.5 M19.8 7.5 L4.2 16.5" />
+                </g>
+                <text x="36" y="25" fill="#0f172a" font-family="'Plus Jakarta Sans', Arial, sans-serif"
+                  font-weight="700" font-size="20">OpenAI</text>
+              </svg>
+            </div>
+            <div class="brand-logo-item">
+              <svg width="138" height="38" viewBox="0 0 138 38" fill="none">
+                <text x="6" y="25" fill="#0f172a" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-weight="800"
+                  font-size="20" letter-spacing="-0.4">Linktree</text>
+                <g transform="translate(106, 8)" stroke="#22c55e" stroke-width="3" stroke-linecap="round">
+                  <path d="M10 2 V18" />
+                  <path d="M3 7 L17 17" />
+                  <path d="M17 7 L3 17" />
+                  <path d="M2 12 H18" />
+                </g>
+              </svg>
+            </div>
+            <div class="brand-logo-item">
+              <svg width="138" height="36" viewBox="0 0 138 36" fill="none">
+                <text x="6" y="25" fill="#e11d1d" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-weight="800"
+                  font-size="20" letter-spacing="2.2">ORACLE</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         D. ESCENARIO DE CIRCUITOS AZULES (HUD + PRODUCTOS + CONTACTO)
+         ===================================================================== -->
+    <section class="circuits-stage" id="circuitsStage">
+      <div class="circuit-orb circuit-orb-1" aria-hidden="true"></div>
+      <div class="circuit-orb circuit-orb-2" aria-hidden="true"></div>
+      <div class="circuit-orb circuit-orb-3" aria-hidden="true"></div>
+
+      <svg class="circuits-bg-svg" viewBox="0 0 1200 1800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="pcbBlueGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.85" />
+            <stop offset="50%" stop-color="#0284c7" stop-opacity="0.55" />
+            <stop offset="100%" stop-color="#22d3ee" stop-opacity="0.75" />
+          </linearGradient>
+          <filter id="blueGlow">
+            <feGaussianBlur stdDeviation="3.5" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        <!-- Red densa de pistas PCB azules y cian -->
+        <g stroke="url(#pcbBlueGrad)" stroke-width="2.2" fill="none" opacity="0.55" filter="url(#blueGlow)">
+          <path d="M45 0 V260 L110 325 V680 L55 735 V1140 L125 1210 V1800" />
+          <path d="M120 0 V190 L185 255 V560 L245 620 V980 L175 1050 V1520 L230 1575 V1800" />
+          <path d="M235 0 V140 L295 200 V490 L240 545 V890 L310 960 V1390 L250 1450 V1800" />
+          <path d="M390 0 V220 L450 280 V610 L395 665 V1080 L460 1145 V1610 L405 1665 V1800" />
+          <path d="M560 0 V310 L510 360 V790 L575 855 V1290 L520 1345 V1800" />
+          <path d="M680 0 V250 L735 305 V740 L670 805 V1240 L740 1310 V1800" />
+          <path d="M840 0 V180 L785 235 V610 L850 675 V1110 L790 1170 V1620 L855 1685 V1800" />
+          <path d="M970 0 V290 L910 350 V780 L985 855 V1320 L920 1385 V1800" />
+          <path d="M1070 0 V210 L1015 265 V640 L1085 710 V1190 L1020 1255 V1800" />
+          <path d="M1155 0 V340 L1095 400 V920 L1160 985 V1500 L1105 1555 V1800" />
+        </g>
+
+        <!-- Ramificaciones cortas con ángulos de 45° -->
+        <g stroke="#0ea5e9" stroke-width="1.8" fill="none" opacity="0.45">
+          <path d="M110 325 H175 L210 360" />
+          <path d="M295 490 H365 L405 530" />
+          <path d="M735 740 H810 L845 775" />
+          <path d="M910 780 H840 L800 820" />
+          <path d="M460 1145 H535 L575 1185" />
+          <path d="M1085 710 H1025 L990 745" />
+        </g>
+
+        <!-- Pulsos de datos en movimiento continuo -->
+        <g fill="none" stroke-linecap="round" filter="url(#blueGlow)">
+          <path class="circuit-pulse" d="M45 0 V260 L110 325 V680 L55 735 V1140 L125 1210 V1800" stroke="#67e8f9"
+            stroke-width="3.2" />
+          <path class="circuit-pulse-slow" d="M235 0 V140 L295 200 V490 L240 545 V890 L310 960 V1390 L250 1450 V1800"
+            stroke="#38bdf8" stroke-width="3" />
+          <path class="circuit-pulse-fast" d="M390 0 V220 L450 280 V610 L395 665 V1080 L460 1145 V1610 L405 1665 V1800"
+            stroke="#22d3ee" stroke-width="3.2" />
+          <path class="circuit-pulse" d="M680 0 V250 L735 305 V740 L670 805 V1240 L740 1310 V1800" stroke="#7dd3fc"
+            stroke-width="3" />
+          <path class="circuit-pulse-slow" d="M970 0 V290 L910 350 V780 L985 855 V1320 L920 1385 V1800" stroke="#22d3ee"
+            stroke-width="3.4" />
+          <path class="circuit-pulse-fast" d="M1155 0 V340 L1095 400 V920 L1160 985 V1500 L1105 1555 V1800"
+            stroke="#38bdf8" stroke-width="3.2" />
+        </g>
+
+        <!-- Nodos, anillos y terminales PCB pulsantes -->
+        <g filter="url(#blueGlow)">
+          <circle class="circuit-node" cx="110" cy="325" r="7" fill="none" stroke="#67e8f9" stroke-width="2" />
+          <circle class="circuit-node" cx="210" cy="360" r="4.5" fill="#67e8f9" />
+          <circle class="circuit-node circuit-node-delay" cx="295" cy="490" r="8" fill="none" stroke="#38bdf8"
+            stroke-width="2" />
+          <circle class="circuit-node" cx="405" cy="530" r="4.5" fill="#22d3ee" />
+          <circle class="circuit-node circuit-node-delay" cx="450" cy="280" r="5" fill="#7dd3fc" />
+          <circle class="circuit-node" cx="575" cy="855" r="9" fill="none" stroke="#22d3ee" stroke-width="2" />
+          <circle class="circuit-node circuit-node-delay" cx="735" cy="740" r="5.5" fill="#67e8f9" />
+          <circle class="circuit-node" cx="845" cy="775" r="4.5" fill="#38bdf8" />
+          <circle class="circuit-node circuit-node-delay" cx="910" cy="780" r="8" fill="none" stroke="#67e8f9"
+            stroke-width="2" />
+          <circle class="circuit-node" cx="985" cy="855" r="5" fill="#22d3ee" />
+          <circle class="circuit-node circuit-node-delay" cx="1095" cy="400" r="7" fill="none" stroke="#38bdf8"
+            stroke-width="2" />
+          <circle class="circuit-node" cx="310" cy="960" r="5" fill="#67e8f9" />
+          <circle class="circuit-node circuit-node-delay" cx="575" cy="1185" r="4.5" fill="#38bdf8" />
+          <circle class="circuit-node" cx="740" cy="1310" r="8" fill="none" stroke="#22d3ee" stroke-width="2" />
+          <circle class="circuit-node circuit-node-delay" cx="920" cy="1385" r="5" fill="#67e8f9" />
+          <circle class="circuit-node" cx="1105" cy="1555" r="4.5" fill="#38bdf8" />
+        </g>
+      </svg>
+
+      <div class="stage-inner">
+        <!-- =================================================================
+             SECCIÓN 1: HUD HOLOGRÁFICO INTERACTIVO
+             ================================================================= -->
+        <section class="hud-app" id="hudApp" aria-label="Panel de ponentes y áreas SystemCore">
+          <canvas id="bgCanvas" aria-hidden="true"></canvas>
+          <div class="hex-pattern" aria-hidden="true"></div>
+          <div class="scan-line" aria-hidden="true"></div>
+          <div class="vignette" aria-hidden="true"></div>
+
+          <div class="hud-frame">
+            <div class="corner corner-tl"></div>
+            <div class="corner corner-tr"></div>
+            <div class="corner corner-bl"></div>
+            <div class="corner corner-br"></div>
+
+            <div class="hud-top-bar">
+              <span>PANEL DE PONENTES · SISTEMA HUD</span>
+              <span id="hudClock">00:00:00</span>
+            </div>
+
+            <!-- HUD Izquierdo -->
+            <div class="hud-side hud-side-left">
+              <div class="stat-panel">
+                <div class="label">CPU</div>
+                <div class="value" id="statCpu">48%</div>
+                <div class="stat-bar"><i id="barCpu" style="width:48%"></i></div>
+              </div>
+
+              <div class="stat-panel">
+                <div class="label">RAM</div>
+                <div class="value" id="statRam">62%</div>
+                <div class="stat-bar"><i id="barRam" style="width:62%"></i></div>
+              </div>
+
+              <div class="stat-panel radar-box">
+                <svg viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="46" fill="none" stroke="#00D8FF" stroke-width="1" opacity=".35" />
+                  <circle cx="50" cy="50" r="30" fill="none" stroke="#00D8FF" stroke-width="1" opacity=".25" />
+                  <circle cx="50" cy="50" r="14" fill="none" stroke="#00D8FF" stroke-width="1" opacity=".2" />
+                  <g class="radar-sweep">
+                    <path d="M50 50 L50 4 A46 46 0 0 1 84 22 Z" fill="url(#hudSweepGrad)" />
+                  </g>
+                  <circle class="radar-blip" cx="66" cy="34" r="2" fill="#00F0FF" />
+                  <circle class="radar-blip" cx="30" cy="60" r="1.6" fill="#00F0FF" style="animation-delay:1s" />
+                  <defs>
+                    <radialGradient id="hudSweepGrad" cx="0%" cy="0%" r="100%">
+                      <stop offset="0%" stop-color="#00F0FF" stop-opacity=".6" />
+                      <stop offset="100%" stop-color="#00F0FF" stop-opacity="0" />
+                    </radialGradient>
+                  </defs>
+                </svg>
+              </div>
+
+              <div class="stat-panel">
+                <div class="label">NETWORK</div>
+                <div class="value" id="statNet">ESTABLE</div>
+                <div class="stat-bar"><i id="barNet" style="width:80%"></i></div>
+              </div>
+            </div>
+
+            <!-- HUD Derecho -->
+            <div class="hud-side hud-side-right">
+              <div class="stat-panel">
+                <div class="label">ENERGY</div>
+                <div class="value" id="statEnergy">94%</div>
+                <div class="stat-bar"><i id="barEnergy" style="width:94%"></i></div>
+              </div>
+
+              <div class="stat-panel">
+                <div class="label">TEMP</div>
+                <div class="value" id="statTemp">36.4°C</div>
+              </div>
+
+              <div class="stat-panel">
+                <div class="label">ACTIVITY</div>
+                <div class="value" id="statActivity">NOMINAL</div>
+              </div>
+
+              <div class="stat-panel wave-graph">
+                <div class="label">SIGNAL</div>
+                <svg viewBox="0 0 120 45" width="100%" height="36">
+                  <path d="M0 30 C10 15,20 42,30 24 S50 10,60 27 S80 43,90 22 S110 8,120 26" stroke-dasharray="8 4" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tablet / Visor Holográfico -->
+          <div class="tablet-wrap">
+            <div class="tablet" id="tablet">
+              <div class="tablet-content" id="tabletContent"></div>
+            </div>
+          </div>
+
+          <button type="button" class="hud-nav-btn hud-nav-prev" id="navPrev"
+            aria-label="Diapositiva anterior">‹</button>
+          <button type="button" class="hud-nav-btn hud-nav-next" id="navNext"
+            aria-label="Siguiente diapositiva">›</button>
+
+          <div class="indicators" id="indicators" aria-label="Paginación del carrusel"></div>
+        </section>
+
+        <!-- =================================================================
+             SECCIÓN 2: PRODUCTOS Y SERVICIOS
+             ================================================================= -->
+        <section id="productos-servicios" class="services-section" aria-labelledby="title-servicios">
+          <h2 id="title-servicios" class="section-pill">Productos y Servicios</h2>
+
+          <!-- Fila superior (2 columnas) -->
+          <div class="services-row-grid">
+            <!-- Tarjeta 1: Proyectos Informáticos -->
+            <div class="service-col">
+              <article class="flip-card service-card" tabindex="0" role="button" aria-pressed="false">
+                <div class="flip-card-inner">
+                  <div class="flip-face">
+                    <h3 class="service-title">Proyectos Informáticos</h3>
+                    <svg class="service-icon" viewBox="0 0 110 90" fill="none" aria-hidden="true">
+                      <rect x="14" y="10" width="82" height="54" rx="7" stroke="currentColor" stroke-width="3.8" />
+                      <path d="M55 64 V78 M36 79 H74" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+                      <path d="M28 45 L45 30 L60 40 L80 22" stroke="currentColor" stroke-width="3.5"
+                        stroke-linecap="round" stroke-linejoin="round" />
+                      <circle cx="28" cy="45" r="3.5" fill="currentColor" />
+                      <circle cx="45" cy="30" r="3.5" fill="currentColor" />
+                      <circle cx="60" cy="40" r="3.5" fill="currentColor" />
+                      <circle cx="80" cy="22" r="3.5" fill="currentColor" />
+                    </svg>
+                    <p class="service-desc">Software, automatización y soluciones digitales..</p>
+                  </div>
+                  <div class="flip-face flip-face-back">
+                    <h3 class="service-title">Proyectos Informáticos</h3>
+                    <p class="service-desc">
+                      Desarrollo web, aplicaciones móviles, infraestructura, redes y soporte técnico
+                      para modernizar tu organización.
+                    </p>
+                    <a href="Soluciones_Tecnologicas.html" class="service-back-link">Explorar área →</a>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <!-- Tarjeta 2: Gestión Empresarial -->
+            <div class="service-col">
+              <article class="flip-card service-card" tabindex="0" role="button" aria-pressed="false">
+                <div class="flip-card-inner">
+                  <div class="flip-face">
+                    <h3 class="service-title">Gestion Empresarial</h3>
+                    <svg class="service-icon" viewBox="0 0 110 90" fill="none" aria-hidden="true">
+                      <circle cx="55" cy="21" r="11" stroke="currentColor" stroke-width="3.6" />
+                      <path
+                        d="M55 7 V11 M55 31 V35 M41 21 H45 M65 21 H69 M45 11 L48 14 M62 28 L65 31 M65 11 L62 14 M48 28 L45 31"
+                        stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+                      <rect x="22" y="34" width="66" height="40" rx="5" stroke="currentColor" stroke-width="3.5" />
+                      <path d="M12 75 H98 L92 83 H18 Z" fill="currentColor" />
+                      <path d="M35 64 V54 M45 64 V48 M55 64 V52 M65 64 V44" stroke="currentColor" stroke-width="4"
+                        stroke-linecap="round" />
+                    </svg>
+                    <p class="service-desc">Tu crecimiento y el de tu empresa, en manos expertas.</p>
+                  </div>
+                  <div class="flip-face flip-face-back">
+                    <h3 class="service-title">Gestion Empresarial</h3>
+                    <p class="service-desc">
+                      Asesoría estratégica, limpieza corporativa, mantenimiento de instalaciones e
+                      insumos operativos.
+                    </p>
+                    <a href="gestion-empresarial.html" class="service-back-link">Explorar área →</a>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Fila inferior (2 columnas con píldoras superiores Proyectos y Aprendizaje) -->
+          <div class="services-row-grid">
+            <!-- Columna izquierda: Proyectos -> Civiles y Arquitectonicos -->
+            <div class="service-col">
+              <span class="section-pill section-pill-sm">Proyectos</span>
+              <article class="flip-card service-card" tabindex="0" role="button" aria-pressed="false">
+                <div class="flip-card-inner">
+                  <div class="flip-face">
+                    <h3 class="service-title">Civiles y Arquitectonicos</h3>
+                    <svg class="service-icon" viewBox="0 0 110 90" fill="none" aria-hidden="true">
+                      <rect x="22" y="14" width="38" height="66" stroke="currentColor" stroke-width="3.5" />
+                      <rect x="60" y="28" width="28" height="52" stroke="currentColor" stroke-width="3.5" />
+                      <path d="M14 80 H96" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+                      <path d="M31 24 H37 M45 24 H51 M31 35 H37 M45 35 H51 M31 46 H37 M45 46 H51 M31 57 H37 M45 57 H51"
+                        stroke="currentColor" stroke-width="3" />
+                      <path d="M68 38 H80 M68 49 H80 M68 60 H80" stroke="currentColor" stroke-width="3" />
+                    </svg>
+                    <p class="service-desc">Diseño y espacios pensados para las personas..</p>
+                  </div>
+                  <div class="flip-face flip-face-back">
+                    <h3 class="service-title">Civiles y Arquitectonicos</h3>
+                    <p class="service-desc">
+                      Ejecución de obras con garantía, productos de ferretería y construcción, y
+                      alquiler de maquinaria pesada.
+                    </p>
+                    <a href="proyectos-civiles.html" class="service-back-link">Explorar área →</a>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <!-- Columna derecha: Aprendizaje -> Cursos -->
+            <div class="service-col">
+              <span class="section-pill section-pill-sm">Aprendizaje</span>
+              <article class="flip-card service-card" tabindex="0" role="button" aria-pressed="false">
+                <div class="flip-card-inner">
+                  <div class="flip-face">
+                    <h3 class="service-title">Cursos</h3>
+                    <svg class="service-icon" viewBox="0 0 110 90" fill="none" aria-hidden="true">
+                      <path d="M55 12 L92 26 L55 40 L18 26 Z" fill="currentColor" />
+                      <path d="M34 33 V46 C34 52, 76 52, 76 46 V33" stroke="currentColor" stroke-width="3.5" />
+                      <path d="M84 29 V45" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+                      <rect x="26" y="54" width="58" height="11" rx="4" fill="currentColor" />
+                      <rect x="26" y="68" width="58" height="11" rx="4" fill="currentColor" />
+                    </svg>
+                    <p class="service-desc">Aprendizaje para el desarrollo de las personas</p>
+                  </div>
+                  <div class="flip-face flip-face-back">
+                    <h3 class="service-title">Cursos y Capacitación</h3>
+                    <p class="service-desc">
+                      Programas de formación técnica, gestión de proyectos y herramientas digitales
+                      para profesionales y empresas.
+                    </p>
+                    <span class="flip-hint">Clic para volver ↺</span>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================
+             SECCIÓN 3: CONTACTANOS
+             ================================================================= -->
+        <section id="contactanos" class="contact-section" aria-labelledby="title-contactanos">
+          <h2 id="title-contactanos" class="section-pill">Contactanos</h2>
+
+          <div class="contact-shell">
+            <!-- Columna izquierda: Ubícanos -->
+            <div>
+              <h3 class="contact-col-title">Ubicanos</h3>
+              <ul class="contact-info-list">
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="14" rx="2" />
+                    <path d="M3 7l9 6 9-6" />
+                  </svg>
+                  <span>system.core.eirl@gmail.com</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path
+                      d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
+                  </svg>
+                  <span>96874612</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M12 21s7-4.35 7-11a7 7 0 1 0-14 0c0 6.65 7 11 7 11z" />
+                    <circle cx="12" cy="10" r="2.5" />
+                  </svg>
+                  <span>Calle Daniel Alcides Carrion 411 Miraflores - Arequipa - Peru, Arequipa 51</span>
+                </li>
+              </ul>
+
+              <!-- Mapa ilustrado colorido de Miraflores, Arequipa -->
+              <div class="map-card" role="img" aria-label="Mapa ilustrado de Av. Cuba 503 Miraflores, Arequipa">
+                <svg viewBox="0 0 420 210" xmlns="http://www.w3.org/2000/svg">
+                  <rect width="420" height="210" fill="#fde047" />
+                  <!-- Bloques urbanos coloridos -->
+                  <polygon points="0,0 130,0 105,85 0,70" fill="#ef4444" />
+                  <polygon points="145,0 280,0 260,95 120,85" fill="#22c55e" />
+                  <polygon points="295,0 420,0 420,105 275,95" fill="#3b82f6" />
+                  <polygon points="0,85 100,100 85,210 0,210" fill="#a855f7" />
+                  <polygon points="115,100 255,112 235,210 100,210" fill="#f97316" />
+                  <polygon points="270,110 420,120 420,210 250,210" fill="#14b8a6" />
+                  <!-- Trazado vial oscuro -->
+                  <path d="M0 78 L420 112 M138 0 L92 210 M288 0 L242 210 M40 0 L195 210" stroke="#0f172a"
+                    stroke-width="8" fill="none" />
+                  <path d="M0 78 L420 112 M138 0 L92 210 M288 0 L242 210" stroke="#f8fafc" stroke-width="1.5"
+                    stroke-dasharray="6 6" fill="none" />
+                  <!-- Pin de ubicación Av. Cuba 503 -->
+                  <g transform="translate(215, 78)">
+                    <circle cx="0" cy="0" r="18" fill="rgba(15, 23, 42, 0.25)" />
+                    <path
+                      d="M0 -28 C-10 -28, -16 -20, -16 -12 C-16 -2, 0 10, 0 10 C0 10, 16 -2, 16 -12 C16 -20, 10 -28, 0 -28 Z"
+                      fill="#0f172a" stroke="#ffffff" stroke-width="2" />
+                    <circle cx="0" cy="-12" r="5" fill="#22d3ee" />
+                  </g>
+                </svg>
+              </div>
+
+              <div class="contact-socials" aria-label="Redes sociales de contacto">
+                <a href="https://www.facebook.com/profile.php?id=61597112762528" class="social-link"
+                  aria-label="Facebook">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path
+                      d="M12 2C6.477 2 2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.879V14.89h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.989C18.343 21.129 22 16.99 22 12c0-5.523-4.477-10-10-10z" />
+                  </svg>
+                </a>
+                <a href="https://www.instagram.com/sc_eirl/" class="social-link" aria-label="Instagram">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="5" />
+                    <circle cx="12" cy="12" r="4" />
+                    <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+                  </svg>
+                </a>
+                <a href="https://x.com/CoreEirl" class="social-link" aria-label="X (Twitter)">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path
+                      d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                  </svg>
+                </a>
+                <a href="https://www.tiktok.com/@sc_eirl?is_from_webapp=1&sender_device=pc" aria-label="Tiktok">
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+                    <path
+                      d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z" />
+                  </svg>
+                </a>
+              </div>
+            </div>
+
+            <!-- Columna derecha: Formulario de Contacto -->
+            <div>
+              <h3 class="contact-col-title">Formulario de Contacto</h3>
+              <form class="contact-form" id="contactForm" novalidate>
+                <input type="text" class="contact-input" id="contactName" placeholder="Nombre" required />
+                <input type="email" class="contact-input" id="contactEmail" placeholder="Correo Electronico" required />
+                <input type="text" class="contact-input" id="contactSubject" placeholder="Asunto" required />
+                <textarea class="contact-input" id="contactMessage" placeholder="Mensaje" required></textarea>
+                <div class="form-feedback" id="formFeedback" role="status" aria-live="polite"></div>
+                <button type="submit" class="contact-submit-btn">Enviar Mensaje</button>
+              </form>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <!-- =======================================================================
+       E. PIE DE PÁGINA (<footer>)
+       ======================================================================= -->
+  <footer id="contacto" class="site-footer">
+    <div class="footer-inner">
+      <a href="index.html" class="footer-brand" aria-label="Inicio System Core EIRL">
+        <img src="../../frontend/frontend_syco/public/assets/logos/logo-pie.png" alt="Logo System Core EIRL" />
+      </a>
+
+      <p class="footer-copy">
+        <span>Copyright &copy; 2026 SystemCore EIRL - CZR all</span>
+        <span>rights reserved</span>
+      </p>
+
+      <div class="footer-socials" aria-label="Redes sociales de SystemCore">
+        <a href="https://www.facebook.com/profile.php?id=61597112762528" aria-label="Facebook">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path
+              d="M12 2C6.477 2 2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.879V14.89h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.989C18.343 21.129 22 16.99 22 12c0-5.523-4.477-10-10-10z" />
+          </svg>
+        </a>
+        <a href="https://www.instagram.com/sc_eirl/" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="5" />
+            <circle cx="12" cy="12" r="4" />
+            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+          </svg>
+        </a>
+        <a href="https://x.com/CoreEirl" aria-label="X (Twitter)">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path
+              d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+          </svg>
+        </a>
+        <a href="https://www.tiktok.com/@sc_eirl?is_from_webapp=1&sender_device=pc" aria-label="Tiktok">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+            <path
+              d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =======================================================================
+       JAVASCRIPT: CARRUSEL HUD, FLIP 3D, MENÚS, FORMULARIO Y FALLBACKS
+       ======================================================================= -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* 1. HUD Holográfico: Canvas 3D + Telemetría en vivo + Carrusel con transiciones */
+      const HUD_SLIDES = [
+        {
+          title: "Proyectos Civiles y Arquitectonicos",
+          desc: "Desarrollamos y Evaluamos proyectos tanto para entidades privadas y publicas",
+          img: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1000&q=80",
+          alt: "Ingenieros revisando planos de obra",
+          fallback: "civiles",
+          href: "proyectos-civiles.html",
+        },
+        {
+          title: "Proyectos Informáticos",
+          desc: "Desarrollamos y Evaluamos proyectos tanto para entidades privadas y publicas",
+          img: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1000&q=80",
+          alt: "Infraestructura y soluciones tecnológicas",
+          fallback: "tech",
+          href: "Soluciones_Tecnologicas.html",
+        },
+        {
+          title: "Gestión Empresarial",
+          desc: "Desarrollamos y Evaluamos proyectos tanto para entidades privadas y publicas",
+          img: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1000&q=80",
+          alt: "Asesoría y gestión empresarial",
+          fallback: "gestion",
+          href: "gestion-empresarial.html",
+        },
+        {
+          title: "Cursos",
+          desc: "Desarrollamos y Evaluamos proyectos tanto para entidades privadas y publicas",
+          img: "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=1000&q=80",
+          alt: "Cursos y capacitación especializada",
+          fallback: "cursos",
+          href: "#productos-servicios",
+        },
+      ];
+
+      function initHudBackground() {
+        const canvas = document.getElementById("bgCanvas");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        let W = 0, H = 0, gridOffset = 0;
+        let dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const particles = Array.from({ length: 42 }, () => ({
+          x: Math.random() * 1000,
+          y: Math.random() * 520,
+          r: Math.random() * 1.8 + 0.4,
+          spd: Math.random() * 0.35 + 0.08,
+          drift: (Math.random() - 0.5) * 0.15,
+          alpha: Math.random() * 0.6 + 0.15,
+          pulse: Math.random() * Math.PI * 2,
+        }));
+
+        function resize() {
+          W = canvas.offsetWidth;
+          H = canvas.offsetHeight;
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = W * dpr;
+          canvas.height = H * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function loop() {
+          ctx.clearRect(0, 0, W, H);
+          const horizonY = H * 0.36;
+          const vpX = W / 2;
+          ctx.lineWidth = 1;
+
+          for (let i = 0; i <= 20; i++) {
+            const xBottom = (i / 20) * W;
+            const grad = ctx.createLinearGradient(vpX, horizonY, xBottom, H);
+            grad.addColorStop(0, "rgba(0,216,255,0)");
+            grad.addColorStop(1, "rgba(0,216,255,0.16)");
+            ctx.strokeStyle = grad;
+            ctx.beginPath();
+            ctx.moveTo(vpX, horizonY);
+            ctx.lineTo(xBottom, H);
+            ctx.stroke();
+          }
+
+          for (let i = 0; i < 14; i++) {
+            const t = ((i / 14) + (gridOffset % 1) + 1) % 1;
+            const y = horizonY + Math.pow(t, 2.1) * (H - horizonY);
+            ctx.strokeStyle = `rgba(0,216,255,${0.03 + t * 0.22})`;
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(W, y);
+            ctx.stroke();
+          }
+          gridOffset += 0.0016;
+
+          particles.forEach((p) => {
+            p.y -= p.spd;
+            p.x += p.drift;
+            p.pulse += 0.02;
+            if (p.y < -10) { p.y = H + 10; p.x = Math.random() * W; }
+            if (p.x < -10) p.x = W + 10;
+            if (p.x > W + 10) p.x = -10;
+            const a = p.alpha * (0.6 + 0.4 * Math.sin(p.pulse));
+            ctx.beginPath();
+            ctx.fillStyle = `rgba(0,240,255,${a})`;
+            ctx.shadowColor = "rgba(0,240,255,.8)";
+            ctx.shadowBlur = 6;
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          ctx.shadowBlur = 0;
+          window.requestAnimationFrame(loop);
+        }
+
+        window.addEventListener("resize", resize);
+        resize();
+        window.requestAnimationFrame(loop);
+      }
+
+      function initHudTelemetry() {
+        const clockEl = document.getElementById("hudClock");
+        const cpu = document.getElementById("statCpu"), barCpu = document.getElementById("barCpu");
+        const ram = document.getElementById("statRam"), barRam = document.getElementById("barRam");
+        const net = document.getElementById("statNet"), barNet = document.getElementById("barNet");
+        const energy = document.getElementById("statEnergy"), barEnergy = document.getElementById("barEnergy");
+        const temp = document.getElementById("statTemp"), activity = document.getElementById("statActivity");
+        const netStates = ["ESTABLE", "ÓPTIMA", "SINCRONIZANDO"];
+        const actStates = ["NOMINAL", "ANALIZANDO", "EN ESPERA", "ESCANEANDO"];
+        const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+        const tickClock = () => {
+          if (clockEl) clockEl.textContent = new Date().toLocaleTimeString("es-PE", { hour12: false });
+        };
+        const tickStats = () => {
+          const c = rand(28, 74), r = rand(40, 82), e = rand(84, 99);
+          if (cpu) { cpu.textContent = c + "%"; barCpu.style.width = c + "%"; }
+          if (ram) { ram.textContent = r + "%"; barRam.style.width = r + "%"; }
+          if (energy) { energy.textContent = e + "%"; barEnergy.style.width = e + "%"; }
+          if (net) { net.textContent = netStates[rand(0, netStates.length - 1)]; barNet.style.width = rand(60, 100) + "%"; }
+          if (temp) temp.textContent = (35 + Math.random() * 3).toFixed(1) + "°C";
+          if (activity) activity.textContent = actStates[rand(0, actStates.length - 1)];
+        };
+
+        tickClock();
+        tickStats();
+        setInterval(tickClock, 1000);
+        setInterval(tickStats, 1800);
+      }
+
+      const tabletContent = document.getElementById("tabletContent");
+      const indicatorsEl = document.getElementById("indicators");
+      const prevBtn = document.getElementById("navPrev");
+      const nextBtn = document.getElementById("navNext");
+      const tabletEl = document.getElementById("tablet");
+      let currentSlide = 0;
+      let animatingSlide = false;
+
+      function renderHudSlide(idx) {
+        if (!tabletContent) return;
+        const slide = HUD_SLIDES[idx];
+        tabletContent.innerHTML = `
+          <article class="hud-slide">
+            <img src="${slide.img}" alt="${slide.alt}" data-fallback="${slide.fallback}" />
+            <div class="hud-slide-content">
+              <h2 class="hud-slide-title">${slide.title}</h2>
+              <p class="hud-slide-desc">${slide.desc}</p>
+              <a href="${slide.href}" class="hud-cta-btn">Ver Detalles</a>
+            </div>
+          </article>
+        `;
+        attachImageFallbacks(tabletContent);
+        updateHudDots();
+      }
+
+      function updateHudDots() {
+        if (!indicatorsEl) return;
+        indicatorsEl.innerHTML = "";
+        HUD_SLIDES.forEach((_, i) => {
+          const d = document.createElement("button");
+          d.type = "button";
+          d.className = "dot" + (i === currentSlide ? " active" : "");
+          d.setAttribute("aria-label", `Ir a diapositiva ${i + 1}`);
+          d.addEventListener("click", () => goToSlide(i));
+          indicatorsEl.appendChild(d);
+        });
+      }
+
+      function goToSlide(idx, direction) {
+        if (animatingSlide || idx === currentSlide || !tabletContent) return;
+        const dir = direction || (idx > currentSlide ? "next" : "prev");
+        animatingSlide = true;
+        const leaveClass = dir === "next" ? "leave-left" : "leave-right";
+        const enterClass = dir === "next" ? "enter-right" : "enter-left";
+
+        tabletContent.classList.add(leaveClass);
+        setTimeout(() => {
+          currentSlide = (idx + HUD_SLIDES.length) % HUD_SLIDES.length;
+          tabletContent.classList.remove(leaveClass);
+          renderHudSlide(currentSlide);
+          tabletContent.classList.add(enterClass);
+          setTimeout(() => {
+            tabletContent.classList.remove(enterClass);
+            animatingSlide = false;
+          }, 650);
+        }, 350);
+      }
+
+      const nextSlide = () => goToSlide((currentSlide + 1) % HUD_SLIDES.length, "next");
+      const prevSlide = () => goToSlide((currentSlide - 1 + HUD_SLIDES.length) % HUD_SLIDES.length, "prev");
+
+      if (prevBtn) prevBtn.addEventListener("click", prevSlide);
+      if (nextBtn) nextBtn.addEventListener("click", nextSlide);
+
+      if (tabletEl) {
+        let touchStartX = null, touchStartY = null, wheelLock = false;
+        tabletEl.addEventListener("touchstart", (e) => {
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+
+        tabletEl.addEventListener("touchend", (e) => {
+          if (touchStartX === null) return;
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          const dy = e.changedTouches[0].clientY - touchStartY;
+          if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+            if (dx < 0) nextSlide(); else prevSlide();
+          }
+          touchStartX = null;
+        }, { passive: true });
+
+        tabletEl.addEventListener("wheel", (e) => {
+          if (Math.abs(e.deltaX) < Math.abs(e.deltaY) || wheelLock) return;
+          wheelLock = true;
+          if (e.deltaX > 12) nextSlide();
+          else if (e.deltaX < -12) prevSlide();
+          setTimeout(() => { wheelLock = false; }, 500);
+        }, { passive: true });
+      }
+
+      /* Respaldo SVG offline para imágenes del carrusel */
+      function createSvgFallback(bg, accent, label) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420">
+          <rect width="900" height="420" fill="${bg}"/>
+          <circle cx="450" cy="210" r="110" fill="none" stroke="${accent}" stroke-width="4" opacity="0.4"/>
+          <text x="450" y="218" text-anchor="middle" fill="#f8fafc" font-family="sans-serif" font-size="26" font-weight="700">${label}</text>
+        </svg>`;
+        return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+      }
+
+      const fallbackSvgByKey = {
+        civiles: createSvgFallback("#061830", "#22d3ee", "Proyectos Civiles y Arquitectónicos"),
+        tech: createSvgFallback("#020817", "#38bdf8", "Proyectos Informáticos"),
+        gestion: createSvgFallback("#042f2e", "#10b981", "Gestión Empresarial"),
+        cursos: createSvgFallback("#0f172a", "#06b6d4", "Cursos y Formación"),
+      };
+
+      function attachImageFallbacks(root = document) {
+        root.querySelectorAll("img[data-fallback]").forEach((img) => {
+          img.addEventListener("error", () => {
+            const key = img.getAttribute("data-fallback");
+            if (key && fallbackSvgByKey[key] && img.src !== fallbackSvgByKey[key]) {
+              img.src = fallbackSvgByKey[key];
+            }
+          });
+        });
+      }
+
+      initHudBackground();
+      initHudTelemetry();
+      renderHudSlide(0);
+
+      /* 2. Tarjetas giratorias 3D (sin interferir al hacer clic en los enlaces internos) */
+      document.querySelectorAll(".flip-card").forEach((card) => {
+        const toggleCard = () => {
+          const flipped = card.classList.toggle("is-flipped");
+          card.setAttribute("aria-pressed", String(flipped));
+        };
+
+        card.addEventListener("click", (event) => {
+          if (event.target.closest("a")) return;
+          toggleCard();
+        });
+
+        card.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            toggleCard();
+          }
+        });
+      });
+
+      /* 3. Validación del formulario de contacto */
+      const contactForm = document.getElementById("contactForm");
+      const formFeedback = document.getElementById("formFeedback");
+
+      if (contactForm && formFeedback) {
+        contactForm.addEventListener("submit", (event) => {
+          event.preventDefault();
+          const name = document.getElementById("contactName").value.trim();
+          const email = document.getElementById("contactEmail").value.trim();
+          const subject = document.getElementById("contactSubject").value.trim();
+          const message = document.getElementById("contactMessage").value.trim();
+          const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+          if (!name || !emailOk || !subject || !message) {
+            formFeedback.className = "form-feedback err";
+            formFeedback.textContent =
+              "Por favor completa todos los campos con un correo electrónico válido.";
+            return;
+          }
+
+          formFeedback.className = "form-feedback ok";
+          formFeedback.textContent =
+            "Mensaje validado correctamente. Gracias por comunicarte con SystemCore EIRL.";
+          contactForm.reset();
+        });
+      }
+
+      /* 4. Menús desplegables y menú móvil */
+      const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+      const mainNav = document.getElementById("mainNav");
+      const navItems = document.querySelectorAll(".nav-item");
+
+      if (mobileMenuBtn && mainNav) {
+        mobileMenuBtn.addEventListener("click", () => {
+          const isOpen = mainNav.classList.toggle("mobile-open");
+          mobileMenuBtn.setAttribute("aria-expanded", String(isOpen));
+        });
+      }
+
+      navItems.forEach((item) => {
+        const trigger = item.querySelector(".nav-trigger");
+        if (!trigger) return;
+        trigger.addEventListener("click", (event) => {
+          event.stopPropagation();
+          const willOpen = !item.classList.contains("open");
+          navItems.forEach((other) => {
+            other.classList.remove("open");
+            const btn = other.querySelector(".nav-trigger");
+            if (btn) btn.setAttribute("aria-expanded", "false");
+          });
+          if (willOpen) {
+            item.classList.add("open");
+            trigger.setAttribute("aria-expanded", "true");
+          }
+        });
+      });
+
+      document.addEventListener("click", () => {
+        navItems.forEach((item) => {
+          item.classList.remove("open");
+          const btn = item.querySelector(".nav-trigger");
+          if (btn) btn.setAttribute("aria-expanded", "false");
+        });
+      });
+
+      attachImageFallbacks(document);
+
+      /* 5. Foco luminoso interactivo sobre el fondo de circuitos */
+      const circuitsStage = document.getElementById("circuitsStage");
+      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (circuitsStage && !prefersReducedMotion) {
+        let rafPending = false;
+        let targetX = "50%";
+        let targetY = "30%";
+        circuitsStage.addEventListener("pointermove", (event) => {
+          const rect = circuitsStage.getBoundingClientRect();
+          targetX = `${(((event.clientX - rect.left) / rect.width) * 100).toFixed(2)}%`;
+          targetY = `${(((event.clientY - rect.top) / rect.height) * 100).toFixed(2)}%`;
+          if (!rafPending) {
+            rafPending = true;
+            window.requestAnimationFrame(() => {
+              circuitsStage.style.setProperty("--mouse-x", targetX);
+              circuitsStage.style.setProperty("--mouse-y", targetY);
+              rafPending = false;
+            });
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+
+</html>
