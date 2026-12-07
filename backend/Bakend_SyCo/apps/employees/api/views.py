@@ -1,4 +1,5 @@
 from django.db.models import Q
+from django.utils import timezone
 from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -105,13 +106,15 @@ class EmpleadoListCreateView(generics.ListCreateAPIView):
         )
 
 
-class EmpleadoDetailView(generics.RetrieveUpdateAPIView):
+class EmpleadoDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Empleado.objects.select_related('area', 'departamento', 'usuario').all()
     serializer_class = EmpleadoLaboralSerializer
 
     def get_permissions(self):
         if self.request.method == 'GET':
             return [EsEmpleadoIntranet()]
+        if self.request.method == 'DELETE':
+            return [EsAdmin()]
         return [EsGestor()]
 
     def perform_update(self, serializer):
@@ -123,6 +126,20 @@ class EmpleadoDetailView(generics.RetrieveUpdateAPIView):
             recurso_id=emp.pk,
             clasificacion=ClasificacionDato.CONFIDENCIAL,
             detalle={'campos': list(serializer.validated_data.keys())},
+        )
+
+    def perform_destroy(self, instance):
+        instance.estado_laboral = Empleado.EstadoLaboral.CESADO
+        if not instance.fecha_cese:
+            instance.fecha_cese = timezone.now().date()
+        instance.save(update_fields=['estado_laboral', 'fecha_cese'])
+        registrar_auditoria(
+            request=self.request,
+            accion='DELETE',
+            recurso='empleado',
+            recurso_id=instance.pk,
+            clasificacion=ClasificacionDato.CONFIDENCIAL,
+            detalle={'codigo': instance.codigo_empleado, 'motivo': 'cese_logico'},
         )
 
 

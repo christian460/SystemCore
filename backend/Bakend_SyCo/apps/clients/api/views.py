@@ -49,7 +49,7 @@ class ClienteListCreateView(generics.ListCreateAPIView):
         )
 
 
-class ClienteDetailView(generics.RetrieveUpdateAPIView):
+class ClienteDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Cliente.objects.select_related('responsable').all()
     serializer_class = ClienteSerializer
 
@@ -65,6 +65,18 @@ class ClienteDetailView(generics.RetrieveUpdateAPIView):
             recurso_id=cliente.pk,
             clasificacion=ClasificacionDato.CONFIDENCIAL,
             detalle={'campos': list(serializer.validated_data.keys())},
+        )
+
+    def perform_destroy(self, instance):
+        instance.estado = Cliente.Estado.INACTIVO
+        instance.save(update_fields=['estado'])
+        registrar_auditoria(
+            request=self.request,
+            accion='DELETE',
+            recurso='cliente',
+            recurso_id=instance.pk,
+            clasificacion=ClasificacionDato.CONFIDENCIAL,
+            detalle={'codigo': instance.codigo, 'estado': instance.estado},
         )
 
 

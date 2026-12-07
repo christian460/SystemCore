@@ -91,7 +91,7 @@ class ProductoListCreateView(generics.ListCreateAPIView):
         )
 
 
-class ProductoDetailView(generics.RetrieveUpdateAPIView):
+class ProductoDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Producto.objects.select_related('categoria').all()
     serializer_class = ProductoSerializer
 
@@ -115,6 +115,25 @@ class ProductoDetailView(generics.RetrieveUpdateAPIView):
                 recurso_id=producto.pk,
                 detalle={'campos': list(cambios.keys())},
             )
+
+    def perform_destroy(self, instance):
+        estado_anterior = instance.estado
+        instance.estado = Producto.Estado.DESCONTINUADO
+        instance.actualizado_por = self.request.user
+        instance.save(update_fields=['estado', 'actualizado_por'])
+        ProductoHistorial.objects.create(
+            producto=instance,
+            usuario=self.request.user,
+            accion='DESCONTINUACION',
+            cambios={'estado': {'antes': estado_anterior, 'despues': instance.estado}},
+        )
+        registrar_auditoria(
+            request=self.request,
+            accion='DELETE',
+            recurso='producto',
+            recurso_id=instance.pk,
+            detalle={'sku': instance.sku, 'estado': instance.estado},
+        )
 
 
 class ProductoHistorialListView(generics.ListAPIView):
@@ -167,7 +186,7 @@ class ServicioListCreateView(generics.ListCreateAPIView):
         )
 
 
-class ServicioDetailView(generics.RetrieveUpdateAPIView):
+class ServicioDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Servicio.objects.select_related('categoria').all()
     serializer_class = ServicioSerializer
 
@@ -191,6 +210,25 @@ class ServicioDetailView(generics.RetrieveUpdateAPIView):
                 recurso_id=servicio.pk,
                 detalle={'campos': list(cambios.keys())},
             )
+
+    def perform_destroy(self, instance):
+        estado_anterior = instance.estado
+        instance.estado = Servicio.Estado.ARCHIVADO
+        instance.actualizado_por = self.request.user
+        instance.save(update_fields=['estado', 'actualizado_por'])
+        ServicioHistorial.objects.create(
+            servicio=instance,
+            usuario=self.request.user,
+            accion='ARCHIVADO',
+            cambios={'estado': {'antes': estado_anterior, 'despues': instance.estado}},
+        )
+        registrar_auditoria(
+            request=self.request,
+            accion='DELETE',
+            recurso='servicio',
+            recurso_id=instance.pk,
+            detalle={'codigo': instance.codigo, 'estado': instance.estado},
+        )
 
 
 class ServicioHistorialListView(generics.ListAPIView):
