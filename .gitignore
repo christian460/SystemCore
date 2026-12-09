@@ -1,15 +1,22 @@
+# Archivo histórico / descartado
+_archive/
+docs/
+Documentos/
+
 # Entornos virtuales y secretos
 env/
 venv/
+.venv/
+.venv
+env.bak/
+venv.bak/
 .env
 .env.*
 !.env.example
 !.env.docker.example
-.venv
-env.bak/
-venv.bak/
+!.env.*.example
 
-# Python
+# Python / Django
 __pycache__/
 *.py[cod]
 *$py.class
@@ -31,23 +38,32 @@ share/python-wheels/
 *.egg-info/
 .installed.cfg
 *.egg
+*.log
+local_settings.py
+media/
+staticfiles/
+
+# Pruebas y cobertura
+.coverage
+htmlcov/
+coverage/
+.pytest_cache/
 
 # Base de datos local y respaldos
 db.sqlite3
 db.sqlite3-journal
 backups/
 
-# Django
-*.log
-local_settings.py
-media/
-staticfiles/
-
 # Node / Next.js
 node_modules/
 .next/
 out/
+.turbo/
 *.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
 
 # IDEs y SO
 .idea/

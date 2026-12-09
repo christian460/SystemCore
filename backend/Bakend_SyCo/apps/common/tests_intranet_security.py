@@ -202,6 +202,9 @@ class IntranetSecurityAndModulesTestCase(TestCase):
         self.assertEqual(res_exp['X-Content-Type-Options'], 'nosniff')
 
     def test_validacion_archivos_y_bloqueo_fuerza_bruta(self):
+        from django.core.cache import cache
+        cache.clear()
+
         bad_file = SimpleUploadedFile('malware.exe', b'MZ\x90\x00', content_type='application/octet-stream')
         with self.assertRaises(ValidationError):
             validate_uploaded_file(bad_file)
