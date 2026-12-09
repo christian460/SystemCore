@@ -12,6 +12,7 @@ class Usuario(AbstractUser):
     class Rol(models.TextChoices):
         SUPERADMIN = 'superadmin', 'Superadministrador'
         ADMIN = 'admin', 'Administrador'
+        GERENCIA = 'gerencia', 'Gerencia'
         GESTOR = 'gestor', 'Gestor'
         EMPLEADO = 'empleado', 'Empleado'
         CLIENTE = 'cliente', 'Cliente'

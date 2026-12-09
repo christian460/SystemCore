@@ -38,17 +38,33 @@ class EsAdmin(BasePermission):
         )
 
 
-class EsGestor(BasePermission):
-    """Permite acceso a gestores y administradores activos."""
+class EsGerencia(BasePermission):
+    """Permite acceso a Gerencia, Administradores y Superadministradores activos."""
 
-    message = 'Se requieren privilegios de gestor o administrador.'
+    message = 'Se requieren privilegios de gerencia o administración.'
 
     def has_permission(self, request, view):
         user = request.user
         if not _usuario_activo(user):
             return False
         return bool(
-            getattr(user, 'rol', None) in ('superadmin', 'admin', 'gestor')
+            getattr(user, 'rol', None) in ('superadmin', 'admin', 'gerencia')
+            or user.is_staff
+            or user.is_superuser
+        )
+
+
+class EsGestor(BasePermission):
+    """Permite acceso a gestores, gerencia y administradores activos."""
+
+    message = 'Se requieren privilegios de gestor, gerencia o administrador.'
+
+    def has_permission(self, request, view):
+        user = request.user
+        if not _usuario_activo(user):
+            return False
+        return bool(
+            getattr(user, 'rol', None) in ('superadmin', 'admin', 'gerencia', 'gestor')
             or user.is_staff
             or user.is_superuser
         )
@@ -64,7 +80,7 @@ class EsEmpleadoIntranet(BasePermission):
         if not _usuario_activo(user):
             return False
         return bool(
-            getattr(user, 'rol', None) in ('superadmin', 'admin', 'gestor', 'empleado')
+            getattr(user, 'rol', None) in ('superadmin', 'admin', 'gerencia', 'gestor', 'empleado')
             or user.is_staff
             or user.is_superuser
         )

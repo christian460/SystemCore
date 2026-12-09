@@ -6,12 +6,15 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.test import APIClient
 
 from apps.accounts.models import Usuario
+from apps.analytics.models import EventoWeb
 from apps.audit.models import AuditLog
 from apps.catalog.models import CategoriaProducto, CategoriaServicio, Producto, Servicio
 from apps.clients.models import Cliente
 from apps.common.security import sanitize_csv_cell, validate_uploaded_file
 from apps.employees.models import Area, Empleado
+from apps.inquiries.models import SolicitudInformacion
 from apps.sectors.models import SectorEmpresarial
+from apps.systems.models import SistemaEmpresarial
 
 
 class IntranetSecurityAndModulesTestCase(TestCase):
@@ -29,6 +32,12 @@ class IntranetSecurityAndModulesTestCase(TestCase):
             email='admin@systemcore.pe',
             password='PasswordSeguro123!',
             rol=Usuario.Rol.ADMIN,
+        )
+        self.gerencia = Usuario.objects.create_user(
+            username='gerencia1',
+            email='gerencia@systemcore.pe',
+            password='PasswordSeguro123!',
+            rol=Usuario.Rol.GERENCIA,
         )
         self.gestor = Usuario.objects.create_user(
             username='gestor1',
@@ -225,3 +234,121 @@ class IntranetSecurityAndModulesTestCase(TestCase):
             format='json',
         )
         self.assertEqual(res_locked.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_solicitudes_publicas_confidencialidad_y_seguimiento(self):
+        from django.core.cache import cache
+        cache.clear()
+
+        res_pub = self.client.post(
+            '/api/inquiries/public/',
+            {
+                'nombre_solicitante': 'Carlos Pérez',
+                'correo_solicitante': 'carlos@empresa.pe',
+                'asunto': 'Cotización limpieza',
+                'mensaje': 'Requerimos servicio mensual.',
+                'tipo_solicitud': 'cotizacion',
+            },
+            format='json',
+        )
+        self.assertEqual(res_pub.status_code, status.HTTP_201_CREATED)
+        sol_id = res_pub.data['id']
+
+        # Empleado sin autorización y cliente no deben ver solicitantes
+        self.client.force_authenticate(user=self.empleado)
+        self.assertEqual(self.client.get('/api/inquiries/solicitudes/').status_code, status.HTTP_403_FORBIDDEN)
+
+        self.client.force_authenticate(user=self.gestor)
+        res_list = self.client.get('/api/inquiries/solicitudes/')
+        self.assertEqual(res_list.status_code, status.HTTP_200_OK)
+        self.assertEqual(res_list.data['count'], 1)
+
+        res_upd = self.client.patch(
+            f'/api/inquiries/solicitudes/{sol_id}/',
+            {'estado': 'en_atencion', 'observaciones': 'Contactado por teléfono.'},
+            format='json',
+        )
+        self.assertEqual(res_upd.status_code, status.HTTP_200_OK)
+        self.assertEqual(res_upd.data['estado'], 'en_atencion')
+
+    def test_sistemas_empresariales_rbac_y_validacion_url(self):
+        sis_ger = SistemaEmpresarial.objects.create(
+            codigo='SIS-CONT',
+            nombre='Sistema Contable',
+            url='https://contable.systemcore.pe',
+            categoria='contable',
+            roles_autorizados=['superadmin', 'admin', 'gerencia'],
+        )
+        sis_emp = SistemaEmpresarial.objects.create(
+            codigo='SIS-OP',
+            nombre='Mesa Operativa',
+            url='https://operaciones.systemcore.pe',
+            categoria='operativo',
+            roles_autorizados=['empleado', 'gestor'],
+        )
+
+        # Empleado solo ve sis_emp y recibe 403 al intentar acceder a sis_ger
+        self.client.force_authenticate(user=self.empleado)
+        res_list = self.client.get('/api/systems/sistemas/')
+        self.assertEqual(res_list.status_code, status.HTTP_200_OK)
+        self.assertEqual([s['codigo'] for s in res_list.data['results']], ['SIS-OP'])
+        self.assertEqual(
+            self.client.post(f'/api/systems/sistemas/{sis_ger.pk}/acceder/').status_code,
+            status.HTTP_403_FORBIDDEN,
+        )
+        self.assertEqual(
+            self.client.post(f'/api/systems/sistemas/{sis_emp.pk}/acceder/').status_code,
+            status.HTTP_200_OK,
+        )
+
+        # Rechazar esquema XSS javascript:
+        self.client.force_authenticate(user=self.gerencia)
+        res_xss = self.client.post(
+            '/api/systems/sistemas/',
+            {'codigo': 'XSS', 'nombre': 'XSS', 'url': 'javascript:alert(1)'},
+            format='json',
+        )
+        self.assertEqual(res_xss.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_catalogo_publico_y_analitica_anonima(self):
+        from django.core.cache import cache
+        cache.clear()
+
+        Producto.objects.create(
+            sku='PUB-1',
+            nombre='Producto Publicado',
+            categoria=self.cat_prod,
+            sector_slug='tecnologia',
+            precio='250.00',
+            estado='activo',
+            publicado=True,
+        )
+        Producto.objects.create(
+            sku='PRIV-1',
+            nombre='Producto Borrador',
+            categoria=self.cat_prod,
+            sector_slug='tecnologia',
+            precio='500.00',
+            estado='borrador',
+            publicado=False,
+        )
+
+        res_pub = self.client.get('/api/catalog/public/productos/?sector=tecnologia')
+        self.assertEqual(res_pub.status_code, status.HTTP_200_OK)
+        self.assertEqual([p['sku'] for p in res_pub.data['results']], ['PUB-1'])
+
+        res_track = self.client.post(
+            '/api/analytics/track/',
+            {'tipo_evento': 'pageview', 'ruta': '/', 'detalle': 'Inicio'},
+            format='json',
+        )
+        self.assertEqual(res_track.status_code, status.HTTP_201_CREATED)
+        ev = EventoWeb.objects.first()
+        self.assertEqual(len(ev.visitor_hash), 64)
+
+        self.client.force_authenticate(user=self.empleado)
+        self.assertEqual(self.client.get('/api/analytics/resumen/').status_code, status.HTTP_403_FORBIDDEN)
+
+        self.client.force_authenticate(user=self.gerencia)
+        res_ana = self.client.get('/api/analytics/resumen/')
+        self.assertEqual(res_ana.status_code, status.HTTP_200_OK)
+        self.assertEqual(res_ana.data['metricas_reales']['total_visitas'], 1)

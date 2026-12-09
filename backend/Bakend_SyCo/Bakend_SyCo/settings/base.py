@@ -32,6 +32,9 @@ INSTALLED_APPS = [
     'apps.clients.apps.ClientsConfig',
     'apps.sectors.apps.SectorsConfig',
     'apps.integrations.apps.IntegrationsConfig',
+    'apps.inquiries.apps.InquiriesConfig',
+    'apps.systems.apps.SystemsConfig',
+    'apps.analytics.apps.AnalyticsConfig',
 ]
 
 MIDDLEWARE = [

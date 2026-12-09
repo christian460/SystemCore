@@ -1,5 +1,7 @@
 from django.db.models import Q
 from rest_framework import generics
+from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
+from rest_framework.permissions import AllowAny
 
 from apps.audit.services import registrar_auditoria
 from apps.catalog.models import (
@@ -17,8 +19,10 @@ from .serializers import (
     CategoriaProductoSerializer,
     CategoriaServicioSerializer,
     ProductoHistorialSerializer,
+    ProductoPublicoSerializer,
     ProductoSerializer,
     ServicioHistorialSerializer,
+    ServicioPublicoSerializer,
     ServicioSerializer,
 )
 
@@ -53,6 +57,7 @@ class CategoriaServicioListCreateView(generics.ListCreateAPIView):
 class ProductoListCreateView(generics.ListCreateAPIView):
     serializer_class = ProductoSerializer
     pagination_class = StandardResultsSetPagination
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
 
     def get_permissions(self):
         return [EsEmpleadoIntranet()] if self.request.method == 'GET' else [EsGestor()]
@@ -60,11 +65,16 @@ class ProductoListCreateView(generics.ListCreateAPIView):
     def get_queryset(self):
         qs = Producto.objects.select_related('categoria').all()
         estado = self.request.query_params.get('estado')
+        publicado = self.request.query_params.get('publicado')
         categoria = self.request.query_params.get('categoria')
         sector = self.request.query_params.get('sector')
         q = self.request.query_params.get('q')
         if estado:
             qs = qs.filter(estado=estado.strip())
+        if publicado in ('true', '1'):
+            qs = qs.filter(publicado=True)
+        elif publicado in ('false', '0'):
+            qs = qs.filter(publicado=False)
         if categoria and categoria.isdigit():
             qs = qs.filter(categoria_id=int(categoria))
         if sector:
@@ -94,6 +104,7 @@ class ProductoListCreateView(generics.ListCreateAPIView):
 class ProductoDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Producto.objects.select_related('categoria').all()
     serializer_class = ProductoSerializer
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
 
     def get_permissions(self):
         return [EsEmpleadoIntranet()] if self.request.method == 'GET' else [EsGestor()]
@@ -148,6 +159,7 @@ class ProductoHistorialListView(generics.ListAPIView):
 class ServicioListCreateView(generics.ListCreateAPIView):
     serializer_class = ServicioSerializer
     pagination_class = StandardResultsSetPagination
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
 
     def get_permissions(self):
         return [EsEmpleadoIntranet()] if self.request.method == 'GET' else [EsGestor()]
@@ -189,6 +201,7 @@ class ServicioListCreateView(generics.ListCreateAPIView):
 class ServicioDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Servicio.objects.select_related('categoria').all()
     serializer_class = ServicioSerializer
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
 
     def get_permissions(self):
         return [EsEmpleadoIntranet()] if self.request.method == 'GET' else [EsGestor()]
@@ -238,3 +251,41 @@ class ServicioHistorialListView(generics.ListAPIView):
 
     def get_queryset(self):
         return ServicioHistorial.objects.select_related('usuario').filter(servicio_id=self.kwargs['pk'])
+
+
+class ProductoPublicoListView(generics.ListAPIView):
+    """GET /api/catalog/public/productos/ -> Solo productos activos y publicados."""
+
+    permission_classes = [AllowAny]
+    authentication_classes = []
+    serializer_class = ProductoPublicoSerializer
+    pagination_class = StandardResultsSetPagination
+
+    def get_queryset(self):
+        qs = Producto.objects.select_related('categoria').filter(
+            estado=Producto.Estado.ACTIVO,
+            publicado=True,
+        )
+        sector = self.request.query_params.get('sector')
+        if sector:
+            qs = qs.filter(sector_slug=sector.strip())
+        return qs
+
+
+class ServicioPublicoListView(generics.ListAPIView):
+    """GET /api/catalog/public/servicios/ -> Solo servicios activos y publicados."""
+
+    permission_classes = [AllowAny]
+    authentication_classes = []
+    serializer_class = ServicioPublicoSerializer
+    pagination_class = StandardResultsSetPagination
+
+    def get_queryset(self):
+        qs = Servicio.objects.select_related('categoria').filter(
+            estado=Servicio.Estado.ACTIVO,
+            publicado=True,
+        )
+        sector = self.request.query_params.get('sector')
+        if sector:
+            qs = qs.filter(sector_slug=sector.strip())
+        return qs

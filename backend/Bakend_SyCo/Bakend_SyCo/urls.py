@@ -13,6 +13,9 @@ urlpatterns = [
     path('api/clients/', include('apps.clients.api.urls')),
     path('api/sectors/', include('apps.sectors.api.urls')),
     path('api/integrations/', include('apps.integrations.api.urls')),
+    path('api/inquiries/', include('apps.inquiries.api.urls')),
+    path('api/systems/', include('apps.systems.api.urls')),
+    path('api/analytics/', include('apps.analytics.api.urls')),
 ]
 
 if settings.DEBUG:

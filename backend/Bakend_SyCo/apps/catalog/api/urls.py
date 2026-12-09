@@ -6,14 +6,18 @@ from .views import (
     ProductoDetailView,
     ProductoHistorialListView,
     ProductoListCreateView,
+    ProductoPublicoListView,
     ServicioDetailView,
     ServicioHistorialListView,
     ServicioListCreateView,
+    ServicioPublicoListView,
 )
 
 app_name = 'catalog'
 
 urlpatterns = [
+    path('public/productos/', ProductoPublicoListView.as_view(), name='producto-publico-list'),
+    path('public/servicios/', ServicioPublicoListView.as_view(), name='servicio-publico-list'),
     path('categorias-productos/', CategoriaProductoListCreateView.as_view(), name='cat-producto-list'),
     path('categorias-servicios/', CategoriaServicioListCreateView.as_view(), name='cat-servicio-list'),
     path('productos/', ProductoListCreateView.as_view(), name='producto-list'),

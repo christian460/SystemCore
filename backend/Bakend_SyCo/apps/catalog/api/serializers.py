@@ -8,6 +8,7 @@ from apps.catalog.models import (
     Servicio,
     ServicioHistorial,
 )
+from apps.common.security import validate_uploaded_file
 
 
 class CategoriaProductoSerializer(serializers.ModelSerializer):
@@ -43,10 +44,12 @@ class ProductoSerializer(serializers.ModelSerializer):
             'categoria_nombre',
             'sector_slug',
             'descripcion',
+            'imagen',
             'precio',
             'moneda',
             'caracteristicas',
             'estado',
+            'publicado',
             'clasificacion_dato',
             'fecha_creacion',
             'fecha_actualizacion',
@@ -57,6 +60,28 @@ class ProductoSerializer(serializers.ModelSerializer):
         if value < 0:
             raise serializers.ValidationError('El precio no puede ser negativo.')
         return value
+
+    def validate_imagen(self, value):
+        return validate_uploaded_file(value, images_only=True)
+
+
+class ProductoPublicoSerializer(serializers.ModelSerializer):
+    categoria_nombre = serializers.CharField(source='categoria.nombre', read_only=True)
+
+    class Meta:
+        model = Producto
+        fields = [
+            'id',
+            'sku',
+            'nombre',
+            'categoria_nombre',
+            'sector_slug',
+            'descripcion',
+            'imagen',
+            'precio',
+            'moneda',
+            'caracteristicas',
+        ]
 
 
 class ServicioHistorialSerializer(serializers.ModelSerializer):
@@ -80,10 +105,12 @@ class ServicioSerializer(serializers.ModelSerializer):
             'categoria_nombre',
             'sector_slug',
             'descripcion',
+            'imagen',
             'modalidad',
             'precio_referencial',
             'moneda',
             'estado',
+            'publicado',
             'clasificacion_dato',
             'fecha_creacion',
             'fecha_actualizacion',
@@ -94,3 +121,25 @@ class ServicioSerializer(serializers.ModelSerializer):
         if value is not None and value < 0:
             raise serializers.ValidationError('El precio referencial no puede ser negativo.')
         return value
+
+    def validate_imagen(self, value):
+        return validate_uploaded_file(value, images_only=True)
+
+
+class ServicioPublicoSerializer(serializers.ModelSerializer):
+    categoria_nombre = serializers.CharField(source='categoria.nombre', read_only=True)
+
+    class Meta:
+        model = Servicio
+        fields = [
+            'id',
+            'codigo',
+            'nombre',
+            'categoria_nombre',
+            'sector_slug',
+            'descripcion',
+            'imagen',
+            'modalidad',
+            'precio_referencial',
+            'moneda',
+        ]

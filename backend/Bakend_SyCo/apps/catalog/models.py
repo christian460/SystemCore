@@ -35,6 +35,7 @@ class Producto(models.Model):
     )
     sector_slug = models.CharField(max_length=60, blank=True, db_index=True)
     descripcion = models.TextField(blank=True)
+    imagen = models.ImageField(upload_to='catalog/productos/', blank=True, null=True)
     precio = models.DecimalField(max_digits=12, decimal_places=2)
     moneda = models.CharField(max_length=3, default='PEN')
     caracteristicas = models.JSONField(default=dict, blank=True)
@@ -44,6 +45,7 @@ class Producto(models.Model):
         default=Estado.BORRADOR,
         db_index=True,
     )
+    publicado = models.BooleanField(default=False, db_index=True)
     clasificacion_dato = models.CharField(
         max_length=20,
         choices=ClasificacionDato.choices,
@@ -124,6 +126,7 @@ class Servicio(models.Model):
     )
     sector_slug = models.CharField(max_length=60, blank=True, db_index=True)
     descripcion = models.TextField()
+    imagen = models.ImageField(upload_to='catalog/servicios/', blank=True, null=True)
     modalidad = models.CharField(
         max_length=20,
         choices=Modalidad.choices,
@@ -137,6 +140,7 @@ class Servicio(models.Model):
         default=Estado.BORRADOR,
         db_index=True,
     )
+    publicado = models.BooleanField(default=False, db_index=True)
     clasificacion_dato = models.CharField(
         max_length=20,
         choices=ClasificacionDato.choices,
