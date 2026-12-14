@@ -1,9 +1,14 @@
 from datetime import timedelta
 
+from django.conf import settings
 from django.contrib.auth.password_validation import validate_password
+from django.contrib.auth.tokens import default_token_generator
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.core.mail import send_mail
 from django.db import transaction
 from django.utils import timezone
+from django.utils.encoding import force_bytes, force_str
+from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
 from rest_framework_simplejwt.tokens import RefreshToken
@@ -174,3 +179,136 @@ def cerrar_sesion(refresh_token: str) -> None:
         raise ValidationError({'refresh': 'Se requiere el refresh token.'})
     token = RefreshToken(refresh_token)
     token.blacklist()
+
+
+def validar_alcance_restablecimiento(actor: Usuario, objetivo: Usuario) -> None:
+    """
+    Aplica RBAC estricto y protección especial de cuentas administrativas:
+    - Superadministrador: puede restablecer contraseñas de empleados, gestores, gerencia y admin.
+    - Administrador: solo puede restablecer contraseñas de empleados y gestores.
+    - Ningún usuario puede restablecer por esta vía su propia cuenta ni otra cuenta superadmin.
+    """
+    if actor.pk == objetivo.pk:
+        raise ValidationError({'detail': 'Usa la opción de Mi Perfil para cambiar tu propia contraseña.'})
+    if not objetivo.is_active or not objetivo.esta_activo:
+        raise ValidationError({'detail': 'La cuenta destino está desactivada.'})
+
+    if es_superadmin(actor):
+        if es_superadmin(objetivo):
+            raise PermissionDenied('Las cuentas de Superadministrador están protegidas contra restablecimiento por terceros.')
+        return
+
+    if getattr(actor, 'rol', None) == Usuario.Rol.ADMIN or actor.is_staff:
+        if objetivo.rol not in (Usuario.Rol.EMPLEADO, Usuario.Rol.GESTOR) or objetivo.is_staff or objetivo.is_superuser:
+            raise PermissionDenied('Un Administrador solo puede restablecer contraseñas de empleados o gestores.')
+        return
+
+    raise PermissionDenied('No tienes privilegios para restablecer contraseñas de otros usuarios.')
+
+
+def _enviar_enlace_restablecimiento(objetivo: Usuario, contexto_texto: str) -> None:
+    """Genera token de un solo uso con expiración y envía el enlace por correo."""
+    uid = urlsafe_base64_encode(force_bytes(objetivo.pk))
+    token = default_token_generator.make_token(objetivo)
+    frontend_url = getattr(settings, 'FRONTEND_URL', 'http://localhost:3000').rstrip('/')
+    enlace = f'{frontend_url}/restablecer-password?uid={uid}&token={token}'
+
+    cuerpo = (
+        f'Hola {objetivo.get_full_name() or objetivo.username},\n\n'
+        f'{contexto_texto}\n'
+        f'Ingresa al siguiente enlace de un solo uso (expira en {settings.PASSWORD_RESET_TIMEOUT // 60} minutos):\n\n'
+        f'{enlace}\n\n'
+        'Si no reconoces esta operación, ignora este mensaje o comunícate con soporte.\n'
+    )
+    send_mail(
+        subject='Restablecimiento de contraseña - Intranet SystemCore',
+        message=cuerpo,
+        from_email=getattr(settings, 'DEFAULT_FROM_EMAIL', 'no-reply@systemcore.pe'),
+        recipient_list=[objetivo.email],
+        fail_silently=False,
+    )
+
+
+def solicitar_restablecimiento_password_admin(actor: Usuario, objetivo: Usuario) -> None:
+    """
+    Genera un token de un solo uso con expiración (PASSWORD_RESET_TIMEOUT)
+    y envía el enlace seguro por correo sin exponer credenciales ni tokens.
+    """
+    validar_alcance_restablecimiento(actor, objetivo)
+    _enviar_enlace_restablecimiento(
+        objetivo,
+        'Un administrador autorizado de SystemCore ha solicitado el restablecimiento de tu contraseña.',
+    )
+
+
+def solicitar_recuperacion_password(email: str) -> Usuario | None:
+    """
+    Autogestión «¿Olvidaste tu contraseña?».
+    Solo envía el correo si existe un usuario activo; nunca revela si el correo existe.
+    """
+    correo_normalizado = (email or '').strip().lower()
+    if not correo_normalizado:
+        return None
+    usuario = Usuario.objects.filter(
+        email__iexact=correo_normalizado,
+        is_active=True,
+        esta_activo=True,
+    ).first()
+    if not usuario:
+        return None
+
+    _enviar_enlace_restablecimiento(
+        usuario,
+        'Recibimos una solicitud para restablecer la contraseña de tu cuenta en SystemCore.',
+    )
+    return usuario
+
+
+@transaction.atomic
+def confirmar_restablecimiento_password(
+    *,
+    uidb64: str,
+    token: str,
+    password_nuevo: str,
+) -> Usuario:
+    """
+    Valida el token de un solo uso, actualiza la contraseña con el hasher de Django,
+    revoca sesiones/tokens anteriores y notifica al usuario por correo.
+    """
+    try:
+        uid = force_str(urlsafe_base64_decode(uidb64))
+        usuario = Usuario.objects.filter(pk=uid).first()
+    except (TypeError, ValueError, OverflowError):
+        usuario = None
+
+    if not usuario or not usuario.is_active or not usuario.esta_activo:
+        raise ValidationError({'token': 'El enlace de restablecimiento es inválido o ha expirado.'})
+
+    if not default_token_generator.check_token(usuario, token):
+        raise ValidationError({'token': 'El enlace de restablecimiento es inválido o ya fue utilizado.'})
+
+    try:
+        validate_password(password_nuevo, user=usuario)
+    except DjangoValidationError as exc:
+        raise ValidationError({'password_nuevo': list(exc.messages)}) from exc
+
+    usuario.set_password(password_nuevo)
+    usuario.failed_login_attempts = 0
+    usuario.locked_until = None
+    usuario.save(update_fields=['password', 'failed_login_attempts', 'locked_until'])
+
+    _revocar_tokens_usuario(usuario)
+
+    send_mail(
+        subject='Tu contraseña ha sido restablecida - Intranet SystemCore',
+        message=(
+            f'Hola {usuario.get_full_name() or usuario.username},\n\n'
+            'Tu contraseña de acceso a la Intranet SystemCore fue restablecida correctamente '
+            'y todas tus sesiones anteriores fueron cerradas por seguridad.\n'
+            'Si no realizaste este cambio, contacta de inmediato con administración.\n'
+        ),
+        from_email=getattr(settings, 'DEFAULT_FROM_EMAIL', 'no-reply@systemcore.pe'),
+        recipient_list=[usuario.email],
+        fail_silently=True,
+    )
+    return usuario

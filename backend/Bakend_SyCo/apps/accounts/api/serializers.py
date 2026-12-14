@@ -140,6 +140,28 @@ class CambiarPasswordSerializer(serializers.Serializer):
         return data
 
 
+class SolicitarRecuperacionPasswordSerializer(serializers.Serializer):
+    """Serializer para solicitar recuperación de contraseña por correo."""
+
+    email = serializers.EmailField()
+
+
+class ConfirmarRestablecimientoPasswordSerializer(serializers.Serializer):
+    """Serializer para confirmar el restablecimiento con token de un solo uso."""
+
+    uid = serializers.CharField(write_only=True)
+    token = serializers.CharField(write_only=True)
+    password_nuevo = serializers.CharField(write_only=True, min_length=8)
+    password_confirmar = serializers.CharField(write_only=True, min_length=8)
+
+    def validate(self, data):
+        if data['password_nuevo'] != data['password_confirmar']:
+            raise serializers.ValidationError(
+                {'password_confirmar': 'Las contraseñas no coinciden.'}
+            )
+        return data
+
+
 class LoginSerializer(TokenObtainPairSerializer):
     """Serializer personalizado de login con protección anti fuerza bruta y auditoría."""
 

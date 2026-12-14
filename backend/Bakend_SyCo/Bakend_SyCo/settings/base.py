@@ -77,6 +77,7 @@ REST_FRAMEWORK = {
         'anon': config('THROTTLE_ANON_RATE', default='20/minute'),
         'user': config('THROTTLE_USER_RATE', default='60/minute'),
         'login': config('THROTTLE_LOGIN_RATE', default='10/minute'),
+        'password_reset': config('THROTTLE_PASSWORD_RESET_RATE', default='5/minute'),
     },
 }
 
@@ -146,6 +147,17 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 AUTH_USER_MODEL = 'Core.Usuario'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Correo y restablecimiento seguro de contraseñas (ISO/IEC 27002)
+EMAIL_BACKEND = config('EMAIL_BACKEND', default='django.core.mail.backends.console.EmailBackend')
+EMAIL_HOST = config('EMAIL_HOST', default='localhost')
+EMAIL_PORT = config('EMAIL_PORT', default=25, cast=int)
+EMAIL_USE_TLS = config('EMAIL_USE_TLS', default=False, cast=bool)
+EMAIL_HOST_USER = config('EMAIL_HOST_USER', default='')
+EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD', default='')
+DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='no-reply@systemcore.pe')
+FRONTEND_URL = config('FRONTEND_URL', default='http://localhost:3000').rstrip('/')
+PASSWORD_RESET_TIMEOUT = config('PASSWORD_RESET_TIMEOUT', default=1800, cast=int)
 
 LOGGING = {
     'version': 1,

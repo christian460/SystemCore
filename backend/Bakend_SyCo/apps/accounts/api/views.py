@@ -1,5 +1,6 @@
 from rest_framework import generics, status
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.exceptions import PermissionDenied
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
@@ -12,9 +13,12 @@ from apps.accounts.services import (
     actualizar_usuario_admin,
     cambiar_password,
     cerrar_sesion,
+    confirmar_restablecimiento_password,
     crear_usuario_admin,
     desactivar_usuario,
     revocar_sesiones_usuario,
+    solicitar_recuperacion_password,
+    solicitar_restablecimiento_password_admin,
 )
 from apps.audit.api.serializers import AuditLogSerializer
 from apps.audit.models import AuditLog, ClasificacionDato
@@ -24,8 +28,10 @@ from apps.common.permissions import EsAdmin, EsUsuarioActivo
 
 from .serializers import (
     CambiarPasswordSerializer,
+    ConfirmarRestablecimientoPasswordSerializer,
     LoginSerializer,
     PerfilUpdateSerializer,
+    SolicitarRecuperacionPasswordSerializer,
     UsuarioAdminCreateSerializer,
     UsuarioAdminUpdateSerializer,
     UsuarioResumenSerializer,
@@ -237,6 +243,120 @@ class UsuarioActividadView(generics.ListAPIView):
 
     def get_queryset(self):
         return AuditLog.objects.filter(usuario_id=self.kwargs['pk']).order_by('-fecha')
+
+
+class UsuarioRestablecerPasswordView(APIView):
+    """
+    POST /api/auth/usuarios/<id>/restablecer-password/
+    Envía un enlace seguro de un solo uso al correo del empleado sin exponer tokens.
+    """
+
+    permission_classes = [EsAdmin]
+
+    def post(self, request, pk: int):
+        usuario = obtener_usuario_por_id(pk)
+        if not usuario:
+            return Response({'error': 'Usuario no encontrado.'}, status=status.HTTP_404_NOT_FOUND)
+        try:
+            solicitar_restablecimiento_password_admin(request.user, usuario)
+        except PermissionDenied:
+            registrar_auditoria(
+                request=request,
+                accion='PASSWORD_RESET_REQUEST',
+                recurso='usuario',
+                recurso_id=usuario.pk,
+                resultado=AuditLog.Resultado.DENEGADO,
+                clasificacion=ClasificacionDato.RESTRINGIDO,
+                detalle={'motivo': 'alcance_insuficiente'},
+            )
+            raise
+
+        registrar_auditoria(
+            request=request,
+            accion='PASSWORD_RESET_REQUEST',
+            recurso='usuario',
+            recurso_id=usuario.pk,
+            resultado=AuditLog.Resultado.EXITO,
+            clasificacion=ClasificacionDato.RESTRINGIDO,
+            detalle={'email_destino': usuario.email},
+        )
+        return Response(
+            {'mensaje': 'Se envió un enlace seguro de restablecimiento al correo registrado.'},
+            status=status.HTTP_200_OK,
+        )
+
+
+class SolicitarRecuperacionPasswordView(APIView):
+    """
+    POST /api/auth/password-reset/request/
+    Solicita recuperación por correo devolviendo siempre respuesta genérica
+    para evitar enumeración de usuarios.
+    """
+
+    permission_classes = [AllowAny]
+    authentication_classes = []
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'password_reset'
+
+    def post(self, request):
+        serializer = SolicitarRecuperacionPasswordSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        usuario = solicitar_recuperacion_password(serializer.validated_data['email'])
+        if usuario:
+            registrar_auditoria(
+                request=request,
+                usuario=usuario,
+                actor_email=usuario.email,
+                accion='PASSWORD_RESET_SELF_REQUEST',
+                recurso='usuario',
+                recurso_id=usuario.pk,
+                resultado=AuditLog.Resultado.EXITO,
+                clasificacion=ClasificacionDato.RESTRINGIDO,
+            )
+        return Response(
+            {
+                'mensaje': (
+                    'Si el correo está registrado y activo, recibirás un enlace '
+                    'para restablecer tu contraseña.'
+                )
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
+class ConfirmarRestablecimientoPasswordView(APIView):
+    """
+    POST /api/auth/password-reset/confirm/
+    Valida token de un solo uso, actualiza la contraseña y revoca sesiones previas.
+    """
+
+    permission_classes = [AllowAny]
+    authentication_classes = []
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'login'
+
+    def post(self, request):
+        serializer = ConfirmarRestablecimientoPasswordSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        usuario = confirmar_restablecimiento_password(
+            uidb64=serializer.validated_data['uid'],
+            token=serializer.validated_data['token'],
+            password_nuevo=serializer.validated_data['password_nuevo'],
+        )
+        registrar_auditoria(
+            request=request,
+            usuario=usuario,
+            actor_email=usuario.email,
+            accion='PASSWORD_RESET_CONFIRM',
+            recurso='usuario',
+            recurso_id=usuario.pk,
+            resultado=AuditLog.Resultado.EXITO,
+            clasificacion=ClasificacionDato.RESTRINGIDO,
+        )
+        return Response(
+            {'mensaje': 'Contraseña restablecida correctamente. Ya puedes iniciar sesión.'},
+            status=status.HTTP_200_OK,
+        )
 
 
 class LoginView(TokenObtainPairView):

@@ -1,9 +1,12 @@
 from datetime import date
+import re
+from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from rest_framework import status
 from rest_framework.exceptions import ValidationError
 from rest_framework.test import APIClient
+from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.accounts.models import Usuario
 from apps.analytics.models import EventoWeb
@@ -352,3 +355,174 @@ class IntranetSecurityAndModulesTestCase(TestCase):
         res_ana = self.client.get('/api/analytics/resumen/')
         self.assertEqual(res_ana.status_code, status.HTTP_200_OK)
         self.assertEqual(res_ana.data['metricas_reales']['total_visitas'], 1)
+
+    def test_restablecimiento_password_rbac_tokens_y_sesiones(self):
+        from django.core.cache import cache
+        cache.clear()
+        mail.outbox.clear()
+
+        # 1. Gestor y cliente no pueden restablecer contraseñas de terceros
+        for actor in (self.gestor, self.cliente_user, self.gerencia):
+            self.client.force_authenticate(user=actor)
+            res = self.client.post(f'/api/auth/usuarios/{self.empleado.pk}/restablecer-password/')
+            self.assertEqual(res.status_code, status.HTTP_403_FORBIDDEN)
+
+        # 2. Admin no puede restablecer cuentas administrativas (superadmin, admin, gerencia)
+        self.client.force_authenticate(user=self.admin)
+        for protegido in (self.superadmin, self.gerencia):
+            res_prot = self.client.post(f'/api/auth/usuarios/{protegido.pk}/restablecer-password/')
+            self.assertEqual(res_prot.status_code, status.HTTP_403_FORBIDDEN)
+
+        # 3. Admin puede restablecer contraseña de empleado (enlace por correo, sin exponer token)
+        old_refresh = RefreshToken.for_user(self.empleado)
+        res_req = self.client.post(f'/api/auth/usuarios/{self.empleado.pk}/restablecer-password/')
+        self.assertEqual(res_req.status_code, status.HTTP_200_OK)
+        self.assertNotIn('token=', str(res_req.data))
+        self.assertEqual(len(mail.outbox), 1)
+
+        body = mail.outbox[0].body
+        match = re.search(r'uid=([^&\s]+)&token=([^\s]+)', body)
+        self.assertIsNotNone(match)
+        uid, token = match.group(1), match.group(2)
+
+        # Auditoría sin secretos ni enlaces
+        req_log = AuditLog.objects.filter(accion='PASSWORD_RESET_REQUEST', recurso_id=str(self.empleado.pk)).first()
+        self.assertIsNotNone(req_log)
+        self.assertNotIn(token, str(req_log.detalle))
+
+        # 4. Token expirado es rechazado
+        with override_settings(PASSWORD_RESET_TIMEOUT=-1):
+            self.client.force_authenticate(user=None)
+            res_exp = self.client.post(
+                '/api/auth/password-reset/confirm/',
+                {
+                    'uid': uid,
+                    'token': token,
+                    'password_nuevo': 'NuevaClaveSegura99!',
+                    'password_confirmar': 'NuevaClaveSegura99!',
+                },
+                format='json',
+            )
+            self.assertEqual(res_exp.status_code, status.HTTP_400_BAD_REQUEST)
+
+        # 5. Confirmación válida cambia contraseña, revoca sesión previa, notifica y audita
+        self.client.force_authenticate(user=None)
+        res_conf = self.client.post(
+            '/api/auth/password-reset/confirm/',
+            {
+                'uid': uid,
+                'token': token,
+                'password_nuevo': 'NuevaClaveSegura99!',
+                'password_confirmar': 'NuevaClaveSegura99!',
+            },
+            format='json',
+        )
+        self.assertEqual(res_conf.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(mail.outbox), 2)
+
+        # Token de un solo uso: reutilizarlo debe fallar
+        res_reuse = self.client.post(
+            '/api/auth/password-reset/confirm/',
+            {
+                'uid': uid,
+                'token': token,
+                'password_nuevo': 'OtraClaveSegura88!',
+                'password_confirmar': 'OtraClaveSegura88!',
+            },
+            format='json',
+        )
+        self.assertEqual(res_reuse.status_code, status.HTTP_400_BAD_REQUEST)
+
+        # Token de sesión previo queda invalidado
+        res_refresh = self.client.post(
+            '/api/auth/token/refresh/',
+            {'refresh': str(old_refresh)},
+            format='json',
+        )
+        self.assertEqual(res_refresh.status_code, status.HTTP_401_UNAUTHORIZED)
+
+        # Login con nueva contraseña funciona y la contraseña no está en texto plano
+        self.empleado.refresh_from_db()
+        self.assertTrue(self.empleado.password.startswith('pbkdf2_'))
+        res_login = self.client.post(
+            '/api/auth/login/',
+            {'email': self.empleado.email, 'password': 'NuevaClaveSegura99!'},
+            format='json',
+        )
+        self.assertEqual(res_login.status_code, status.HTTP_200_OK)
+
+        # 6. Superusuario puede iniciar restablecimiento para admin
+        self.client.force_authenticate(user=self.superadmin)
+        res_sup = self.client.post(f'/api/auth/usuarios/{self.admin.pk}/restablecer-password/')
+        self.assertEqual(res_sup.status_code, status.HTTP_200_OK)
+
+    def test_autogestion_olvide_contrasena_enumeracion_throttling_y_roles(self):
+        from django.core.cache import cache
+        cache.clear()
+        mail.outbox.clear()
+        self.client.force_authenticate(user=None)
+
+        # 1. Correo no registrado vs correo registrado -> misma respuesta genérica (anti-enumeración)
+        res_unknown = self.client.post(
+            '/api/auth/password-reset/request/',
+            {'email': 'noexiste@systemcore.pe'},
+            format='json',
+        )
+        self.assertEqual(res_unknown.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(mail.outbox), 0)
+
+        res_known = self.client.post(
+            '/api/auth/password-reset/request/',
+            {'email': self.gestor.email},
+            format='json',
+        )
+        self.assertEqual(res_known.status_code, status.HTTP_200_OK)
+        self.assertEqual(res_unknown.data, res_known.data)
+        self.assertEqual(len(mail.outbox), 1)
+
+        match = re.search(r'uid=([^&\s]+)&token=([^\s]+)', mail.outbox[0].body)
+        self.assertIsNotNone(match)
+        uid, token = match.group(1), match.group(2)
+
+        # 2. Contraseña débil rechazada por validadores de Django
+        res_weak = self.client.post(
+            '/api/auth/password-reset/confirm/',
+            {
+                'uid': uid,
+                'token': token,
+                'password_nuevo': '12345678',
+                'password_confirmar': '12345678',
+            },
+            format='json',
+        )
+        self.assertEqual(res_weak.status_code, status.HTTP_400_BAD_REQUEST)
+
+        # 3. Token inválido rechazado
+        res_bad_tok = self.client.post(
+            '/api/auth/password-reset/confirm/',
+            {
+                'uid': uid,
+                'token': 'token-invalido-123',
+                'password_nuevo': 'ClaveFuerteSystem2026!',
+                'password_confirmar': 'ClaveFuerteSystem2026!',
+            },
+            format='json',
+        )
+        self.assertEqual(res_bad_tok.status_code, status.HTTP_400_BAD_REQUEST)
+
+        # 4. Compatibilidad con distintos roles (gerencia, gestor, empleado, cliente)
+        for usr in (self.gerencia, self.empleado, self.cliente_user):
+            res_role = self.client.post(
+                '/api/auth/password-reset/request/',
+                {'email': usr.email},
+                format='json',
+            )
+            self.assertEqual(res_role.status_code, status.HTTP_200_OK)
+
+        # 5. Límite de solicitudes (5/minute -> la 6ta debe retornar 429 Too Many Requests)
+        res_limit = self.client.post(
+            '/api/auth/password-reset/request/',
+            {'email': 'otro@systemcore.pe'},
+            format='json',
+        )
+        self.assertEqual(res_limit.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
