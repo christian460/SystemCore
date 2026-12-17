@@ -1,5 +1,6 @@
 from pathlib import Path
 from datetime import timedelta
+from urllib.parse import parse_qs, unquote, urlparse
 from decouple import Csv, config
 
 # BASE_DIR apunta a backend/Bakend_SyCo/
@@ -8,6 +9,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 SECRET_KEY = config('SECRET_KEY', default='django-insecure-local-dev-only')
 DEBUG = config('DEBUG', default=False, cast=bool)
 ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1', cast=Csv())
+_render_hostname = config('RENDER_EXTERNAL_HOSTNAME', default='').strip()
+if _render_hostname and _render_hostname not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(_render_hostname)
 
 # Seguridad base
 X_FRAME_OPTIONS = 'DENY'
@@ -40,6 +44,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -110,22 +115,47 @@ TEMPLATES = [
 WSGI_APPLICATION = 'Bakend_SyCo.wsgi.application'
 ASGI_APPLICATION = 'Bakend_SyCo.asgi.application'
 
-_db_engine = config('DB_ENGINE', default='django.db.backends.sqlite3')
-_db_name = config('DB_NAME', default=str(BASE_DIR / 'db.sqlite3'))
-if _db_engine == 'django.db.backends.sqlite3' and _db_name != ':memory:' and not Path(_db_name).is_absolute():
-    _db_name = str(BASE_DIR / _db_name)
+_database_url = config('DATABASE_URL', default='').strip()
+if _database_url:
+    _parsed_db = urlparse(_database_url)
+    _scheme = _parsed_db.scheme.lower()
+    if _scheme in ('postgres', 'postgresql'):
+        _query = parse_qs(_parsed_db.query)
+        _options = {}
+        if 'sslmode' in _query and _query['sslmode']:
+            _options['sslmode'] = _query['sslmode'][0]
+        DATABASES = {
+            'default': {
+                'ENGINE': 'django.db.backends.postgresql',
+                'NAME': unquote(_parsed_db.path.lstrip('/')),
+                'USER': unquote(_parsed_db.username or ''),
+                'PASSWORD': unquote(_parsed_db.password or ''),
+                'HOST': _parsed_db.hostname or 'localhost',
+                'PORT': str(_parsed_db.port or 5432),
+                'CONN_MAX_AGE': config('DB_CONN_MAX_AGE', default=60, cast=int),
+                'CONN_HEALTH_CHECKS': True,
+                **({'OPTIONS': _options} if _options else {}),
+            }
+        }
+    else:
+        raise ValueError(f'Esquema DATABASE_URL no soportado: {_scheme}')
+else:
+    _db_engine = config('DB_ENGINE', default='django.db.backends.sqlite3')
+    _db_name = config('DB_NAME', default=str(BASE_DIR / 'db.sqlite3'))
+    if _db_engine == 'django.db.backends.sqlite3' and _db_name != ':memory:' and not Path(_db_name).is_absolute():
+        _db_name = str(BASE_DIR / _db_name)
 
-DATABASES = {
-    'default': {
-        'ENGINE': _db_engine,
-        'NAME': _db_name,
-        'USER': config('DB_USER', default=''),
-        'PASSWORD': config('DB_PASSWORD', default=''),
-        'HOST': config('DB_HOST', default=''),
-        'PORT': config('DB_PORT', default=''),
-        'CONN_MAX_AGE': config('DB_CONN_MAX_AGE', default=0, cast=int),
+    DATABASES = {
+        'default': {
+            'ENGINE': _db_engine,
+            'NAME': _db_name,
+            'USER': config('DB_USER', default=''),
+            'PASSWORD': config('DB_PASSWORD', default=''),
+            'HOST': config('DB_HOST', default=''),
+            'PORT': config('DB_PORT', default=''),
+            'CONN_MAX_AGE': config('DB_CONN_MAX_AGE', default=0, cast=int),
+        }
     }
-}
 
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
@@ -139,8 +169,17 @@ TIME_ZONE = config('TIME_ZONE', default='America/Lima')
 USE_I18N = True
 USE_TZ = True
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+STORAGES = {
+    'default': {
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+    },
+    'staticfiles': {
+        'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
+    },
+}
 
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
